@@ -34,7 +34,7 @@ const Header = function ({ themeMode, onThemeModeChange }) {
               <img
                 width='48'
                 height='48'
-                src='/android-chrome-192x192.webp'
+                src='/wisaw-mark-192.webp'
                 alt='WiSaw logo'
               />
             </div>
