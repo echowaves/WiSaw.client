@@ -356,3 +356,53 @@ describe('detail page full-resolution media budget', () => {
     }
   })
 })
+
+// Audit U-6: the buttons used to say only "< prev" / "next >" - no preview of the destination. The
+// neighbour record carries its kind and capture date, so the pills now preview both.
+describe('detail nav destination previews (audit U-6)', () => {
+  beforeEach(() => {
+    api.pages = null
+    api.hang = null
+    window.scrollTo = vi.fn()
+    detailSkeleton.__resetDetailSkeletonForTests()
+    seoText.__resetSeoTextForTests()
+  })
+
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  it('names the neighbour in the button label and shows its capture month on the pill', async () => {
+    api.pages = {
+      [ID_A]: {
+        getPhotoAllCurr: record(ID_A),
+        getPhotoAllNext: record(ID_B, { video: true, videoUrl: `https://img.wisaw.com/${ID_B}.mp4` }),
+        getPhotoAllPrev: record(ID_C)
+      }
+    }
+    renderDetail()
+    await flush()
+
+    // The accessible name says what you will land on - kind and capture month; the compact pill
+    // shows the month to sighted visitors.
+    expect(screen.getByRole('link', { name: 'Next video from Oct 2026' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Previous photo from Oct 2026' })).toBeTruthy()
+    expect(document.querySelector('.detail-nav--prev .button').textContent).toContain('Oct 2026')
+    expect(document.querySelector('.detail-nav--next .button').textContent).toContain('Oct 2026')
+  })
+
+  it('falls back to the bare direction when the neighbour carries no usable date', async () => {
+    api.pages = {
+      [ID_A]: {
+        getPhotoAllCurr: record(ID_A),
+        getPhotoAllNext: record(ID_B, { createdAt: null }),
+        getPhotoAllPrev: null
+      }
+    }
+    renderDetail()
+    await flush()
+
+    expect(screen.getByRole('link', { name: 'Next photo' })).toBeTruthy()
+    expect(document.querySelector('.detail-nav--next .button').textContent).not.toContain('·')
+  })
+})

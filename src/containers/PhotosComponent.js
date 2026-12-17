@@ -40,6 +40,7 @@ import {
 import { altTextFor, FALLBACK_DESCRIPTIONS } from '../utils/detailTemplate.generated'
 import { fetchSeoText, getCachedSeoText, prefetchSeoText } from '../utils/detailSeoText'
 import relativeTime from '../utils/relativeTime'
+import monthYear from '../utils/monthYear'
 
 const Footer = lazy(() => import('./Footer'))
 
@@ -49,6 +50,16 @@ const Footer = lazy(() => import('./Footer'))
 const segmentFromPath = function (pathname = '') {
   const match = String(pathname).match(/^\/(photos|videos)\//)
   return match ? match[1] : undefined
+}
+
+// Audit U-6: "< prev"/"next >" alone give no hint of where you will land. The neighbour record
+// carries its kind and capture date, so the pill carries the month and the accessible name carries
+// kind + month. Pure helpers so renderNavigationButtons stays inside the complexity budget.
+const navDateSuffix = (when) => (when ? ` · ${when}` : '')
+
+const navLabel = (direction, photo, when) => {
+  const kind = photo?.video === true ? 'video' : 'photo'
+  return `${direction} ${kind}${when ? ` from ${when}` : ''}`
 }
 
 /**
@@ -1169,6 +1180,9 @@ const PhotosComponent = function () {
     const embeddedSuffix = embedded ? '?embedded=true' : ''
     const prevPhoto = internalState?.prevPhoto?.photo
     const nextPhoto = internalState?.nextPhoto?.photo
+    // Destination preview data (audit U-6): the kind rides on the record, the month on createdAt.
+    const prevWhen = monthYear(prevPhoto?.createdAt)
+    const nextWhen = monthYear(nextPhoto?.createdAt)
 
     const prevPhotoLink = prevPhoto
       ? `/${prevPhoto.video === true ? 'videos' : 'photos'}/${encodeURIComponent(prevPhoto.id)}${embeddedSuffix}`
@@ -1189,9 +1203,10 @@ const PhotosComponent = function () {
           onMouseEnter={() => preloadPhotoPage(prevPhoto?.id)}
           onFocus={() => preloadPhotoPage(prevPhoto?.id)}
           className='detail-nav detail-nav--prev'
+          aria-label={navLabel('Previous', prevPhoto, prevWhen)}
         >
           <div className='button'>
-            &lt;&nbsp;prev
+            &lt;&nbsp;prev{navDateSuffix(prevWhen)}
           </div>
         </Link>
       )
@@ -1208,9 +1223,10 @@ const PhotosComponent = function () {
           onMouseEnter={() => preloadPhotoPage(nextPhoto?.id)}
           onFocus={() => preloadPhotoPage(nextPhoto?.id)}
           className='detail-nav detail-nav--next'
+          aria-label={navLabel('Next', nextPhoto, nextWhen)}
         >
           <div className='button'>
-            next&nbsp;&gt;
+            next{navDateSuffix(nextWhen)}&nbsp;&gt;
           </div>
         </Link>
       )
