@@ -1,9 +1,9 @@
 ---
 title: "Photo Detail Page — UX Audit"
 template: ux-audit
-status: draft
+status: final
 created: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-17"
 sources:
   - src/containers/PhotosComponent.js
   - src/containers/PhotosComponent.css
@@ -165,5 +165,19 @@ Sequenced by user impact; each slice is bounded and testable, ready for `bmad-bu
 
 - **Formal accessibility bar:** is WCAG conformance (e.g. AA certification) a requirement, or is the pragmatic pass (existing contrast contract + the fixes above) the target? [ASSUMPTION: pragmatic pass]
 - **User pain points:** no analytics or support feedback was provided; findings are code-grounded. [ASSUMPTION: no known hotspots] Where do users actually struggle today?
-- **Product intent:** is the web detail page view-only (no comment authoring), and is surfacing photo provenance (date/photographer) desired? [ASSUMPTION: view-only]
+- ~~**Product intent:** is the web detail page view-only (no comment authoring), and is surfacing photo provenance (date/photographer) desired?~~ **RESOLVED 2026-12-17** — see [Product decisions](#product-decisions-2026-12-17).
 - **Edge parity:** any tag-row change must stay byte-identical between Lambda@Edge and the client (`detail-template-copy-once`); confirm the WiSaw.cdk side can be updated in lockstep.
+
+## Product decisions (2026-12-17)
+
+Owner rulings closing the audit's open questions and the remaining backlog items:
+
+| Item | Ruling | Rationale (owner's words, preserved) |
+|---|---|---|
+| S-5 — engage prompt | **Rejected — will not build** | "by design view only web" |
+| U-3 — comment author/date context | **Rejected — no change** | "do not change this — the last comment is correct approach" |
+| U-4 — first comment as caption | **Rejected — no change** | Same ruling: the last-comment approach is the intended design; comment authorship is mobile-app-only by design, never a web feature |
+| U-5 — photo provenance (photographer/source/commenter identity) | **Rejected — anonymous by design** | "web is by design anonymous. Even on the mobile the users can only reveal identity p2p, so on the web — no identifying who took the photo or posted the comment" |
+| R-2 — inline-style drift (V-7 half) | **Accepted as debt** | Refactor-only cleanup, no user-visible change; sequenced after the audit slices |
+
+With these rulings the photo-detail backlog is fully processed: every slice is either built and committed locally or formally rejected above.
