@@ -39,6 +39,7 @@ import {
 } from '../utils/detailSkeleton'
 import { altTextFor, FALLBACK_DESCRIPTIONS } from '../utils/detailTemplate.generated'
 import { fetchSeoText, getCachedSeoText, prefetchSeoText } from '../utils/detailSeoText'
+import relativeTime from '../utils/relativeTime'
 
 const Footer = lazy(() => import('./Footer'))
 
@@ -249,26 +250,30 @@ const BelowMediaContent = ({ currPhoto, renderRecognitions }) => {
     <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
       {currPhoto.comments?.length > 0 ? (
         <div className='comments-section'>
-          {currPhoto.comments.map((comment, i) => (
-            <div key={comment.id}>
-              {i === 0 && (
-                <p
-                  className='comment-text'
-                  style={{ fontSize: 24, fontWeight: 600 }}
-                >
-                  {comment.comment}
-                </p>
-              )}
-              {i > 0 && (
-                <p
-                  className='comment-text'
-                  style={{ fontSize: 18, fontWeight: 400 }}
-                >
-                  {comment.comment}
-                </p>
-              )}
-            </div>
-          ))}
+          {currPhoto.comments.map((comment, i) => {
+            const when = relativeTime(comment.createdAt)
+            return (
+              <div key={comment.id}>
+                {i === 0 && (
+                  <p
+                    className='comment-text'
+                    style={{ fontSize: 24, fontWeight: 600 }}
+                  >
+                    {comment.comment}
+                  </p>
+                )}
+                {i > 0 && (
+                  <p
+                    className='comment-text'
+                    style={{ fontSize: 18, fontWeight: 400 }}
+                  >
+                    {comment.comment}
+                  </p>
+                )}
+                {when ? <p className='comment-date'>{when}</p> : null}
+              </div>
+            )
+          })}
         </div>
       ) : null}
       {recognitions ? <div className='recognition-tags'>{recognitions}</div> : null}
@@ -688,6 +693,7 @@ const PhotosComponent = function () {
                 comments {
                   comment
                   id
+                  createdAt
                 }
                 recognitions {
                   metaData

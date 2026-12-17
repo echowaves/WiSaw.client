@@ -230,6 +230,7 @@ const textPairs = () => ([
   { name: 'dormant .moderation-labels rule on a raised panel', fg: declaration(photosCss, '.moderation-labels', 'color'), bg: RAISED },
   { name: 'dormant .moderation-labels rule on a card', fg: declaration(photosCss, '.moderation-labels', 'color'), bg: CARD },
   { name: 'comment body on a raised panel', fg: declaration(photosCss, '.comment-text', 'color'), bg: RAISED },
+  { name: 'comment date on a raised panel', fg: declaration(photosCss, '.comment-date', 'color'), bg: RAISED },
   { name: 'search field text', fg: declaration(photosCss, '.form-control', 'color'), bg: RAISED },
   // Bootstrap colours the placeholder from --bs-secondary-color under [data-bs-theme=dark], which this
   // app never sets — without the app's own rule the search box's empty-state prompt is dark grey on a

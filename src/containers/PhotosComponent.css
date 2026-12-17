@@ -202,6 +202,15 @@
     font-weight: 400;
 }
 
+/* The "when" line under each comment (audit U-3). Muted and small so it reads as metadata, not
+   body copy; --text-muted is a text-safe token measured in the contrast contract. */
+.comment-date {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 400;
+    margin: 2px 0 0;
+}
+
 .text-detection {
     color: var(--link);
     font-weight: 600;

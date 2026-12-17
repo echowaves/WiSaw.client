@@ -203,6 +203,24 @@ describe('detail page empty states (CLS guards)', () => {
     expect(comments.nextElementSibling).toHaveClass('recognition-tags')
   })
 
+  it('shows a relative date under each comment that carries one', async () => {
+    hydrateWith({
+      comments: [
+        { id: 'c1', comment: 'great shot', createdAt: '2020-06-15T12:00:00.000Z' },
+        { id: 'c2', comment: 'and one without a date' }
+      ]
+    })
+    renderAt({ feedPhoto: FEED_PHOTO })
+    await screen.findByText('great shot')
+
+    // The date line is wired to comment.createdAt: the comment that has one renders "… ago", the
+    // one that has none renders no line at all — never "Invalid Date". The exact string depends on
+    // the run date, so the shape is what is pinned, not the value.
+    const dates = document.querySelectorAll('.comments-section .comment-date')
+    expect(dates).toHaveLength(1)
+    expect(dates[0].textContent).toMatch(/^(just now|\d+ \w+ ago)$/)
+  })
+
   it('withholds the footer while the record that fills the slot above it is in flight', async () => {
     // api.response is null here: the GraphQL answer never settles, which is the pre-hydration state
     // the measurement showed pushing an already-painted footer down by 880px. The waits below are
