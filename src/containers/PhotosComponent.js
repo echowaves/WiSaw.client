@@ -15,7 +15,6 @@ import {
 
 // import PropTypes from 'prop-types'
 import { gql } from '@apollo/client'
-import stringifyObject from 'stringify-object'
 import NoMatch from './NoMatch.js'
 
 import * as CONST from '../consts'
@@ -239,38 +238,44 @@ const VideoOverlays = ({ showVideoPlayer, videoReady, videoError, onPlayRequest 
  * is painted while it can still grow — `belowSlotIsFinal` holds the footer back until the record has
  * settled — so a growing tags panel has nothing left to push, and no reserve is needed here.
  */
-const BelowMediaContent = ({ currPhoto, renderRecognitions }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-    {currPhoto.comments?.length > 0 ? (
-      <div className='comments-section'>
-        {currPhoto.comments.map((comment, i) => (
-          <div key={comment.id}>
-            {i === 0 && (
-              <p
-                className='comment-text'
-                style={{ fontSize: 24, fontWeight: 600 }}
-              >
-                {comment.comment}
-              </p>
-            )}
-            {i > 0 && (
-              <p
-                className='comment-text'
-                style={{ fontSize: 18, fontWeight: 400 }}
-              >
-                {comment.comment}
-              </p>
-            )}
-          </div>
-        ))}
-      </div>
-    ) : null}
-    <div className='recognition-tags'>
-      {currPhoto.recognitions && renderRecognitions(currPhoto?.recognitions[0])}
+const BelowMediaContent = ({ currPhoto, renderRecognitions }) => {
+  // The recognitions panel renders only when there is something to show. The recognition labels
+  // live in the frame's tag row now, so a photo whose only recognition is labels leaves this panel
+  // empty; rendering nothing keeps the below slot free of a blank glass panel. The footer gate
+  // (belowSlotIsFinal) still holds the footer until the record settles, so a panel that does mount
+  // cannot shift it.
+  const recognitions = currPhoto.recognitions ? renderRecognitions(currPhoto.recognitions[0]) : null
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+      {currPhoto.comments?.length > 0 ? (
+        <div className='comments-section'>
+          {currPhoto.comments.map((comment, i) => (
+            <div key={comment.id}>
+              {i === 0 && (
+                <p
+                  className='comment-text'
+                  style={{ fontSize: 24, fontWeight: 600 }}
+                >
+                  {comment.comment}
+                </p>
+              )}
+              {i > 0 && (
+                <p
+                  className='comment-text'
+                  style={{ fontSize: 18, fontWeight: 400 }}
+                >
+                  {comment.comment}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {recognitions ? <div className='recognition-tags'>{recognitions}</div> : null}
+      <div style={{ margin: '6px', align: 'center' }} />
     </div>
-    <div style={{ margin: '6px', align: 'center' }} />
-  </div>
-)
+  )
+}
 
 // How long the footer waits for the block above it to reach its final height. Long enough for a
 // cold AppSync round trip on a throttled phone, short enough that a request that never answers
@@ -980,86 +985,21 @@ const PhotosComponent = function () {
   }, [load, photoId, location.state, routeKind])
 
   const renderRecognitions = (recognition) => {
-    if (!recognition) return (<div />)
+    if (!recognition) return null
     try {
-      const labels = JSON.parse(recognition?.metaData)?.Labels
       const textDetections = JSON.parse(
         recognition.metaData
       ).TextDetections?.filter((text) => text?.Type === 'LINE')
       const moderationLabels = JSON.parse(recognition?.metaData)?.ModerationLabels
 
-      // Helper function to get confidence-based styles
-      // Confidence reads from size and weight only: alpha on text is what the axe colour-contrast
-      // rule measures against the pill, so scaling it made every low-confidence label fail AA.
-      const getConfidenceStyle = (confidence) => ({
-        fontSize: `${Math.max(0.7, confidence / 100)}em`,
-        fontWeight: Math.max(400, 400 + (confidence / 100) * 300),
-        transform: `scale(${Math.max(0.85, confidence / 100)})`,
-        borderWidth: `${Math.max(1, (confidence / 100) * 3)}px`
-      })
+      // The recognition labels used to render as pills here. The frame's tag row is now the single
+      // tag display (styled as pills by the shared template's SKELETON_STYLE), so this panel keeps
+      // only the recognized-text and moderation detail. With neither present there is nothing to
+      // show: render null so BelowMediaContent skips the empty .recognition-tags panel.
+      if (!textDetections?.length && !moderationLabels?.length) return null
 
       return (
         <div>
-          {labels?.length > 0 && (
-            <div style={{ margin: '4px 0 8px' }}>
-              <h2>
-                {labels.slice(3, 6).map((label) => (
-                  <Link
-                    key={label.Name}
-                    to={`/search/${encodeURIComponent(label.Name)}`}
-                    style={getConfidenceStyle(label.Confidence)}
-                  >
-                    {stringifyObject(label.Name).replace(/'/g, '')}
-                  </Link>
-                ))}
-              </h2>
-              <h3>
-                {labels.slice(6, 9).map((label) => (
-                  <Link
-                    key={label.Name}
-                    to={`/search/${encodeURIComponent(label.Name)}`}
-                    style={getConfidenceStyle(label.Confidence)}
-                  >
-                    {stringifyObject(label.Name).replace(/'/g, '')}
-                  </Link>
-                ))}
-              </h3>
-              <h4>
-                {labels.slice(9, 12).map((label) => (
-                  <Link
-                    key={label.Name}
-                    to={`/search/${encodeURIComponent(label.Name)}`}
-                    style={getConfidenceStyle(label.Confidence)}
-                  >
-                    {stringifyObject(label.Name).replace(/'/g, '')}
-                  </Link>
-                ))}
-              </h4>
-              <h5>
-                {labels.slice(12, 15).map((label) => (
-                  <Link
-                    key={label.Name}
-                    to={`/search/${encodeURIComponent(label.Name)}`}
-                    style={getConfidenceStyle(label.Confidence)}
-                  >
-                    {stringifyObject(label.Name).replace(/'/g, '')}
-                  </Link>
-                ))}
-              </h5>
-              <h6>
-                {labels.slice(15).map((label) => (
-                  <Link
-                    key={label.Name}
-                    to={`/search/${encodeURIComponent(label.Name)}`}
-                    style={getConfidenceStyle(label.Confidence)}
-                  >
-                    {stringifyObject(label.Name).replace(/'/g, '')}&nbsp;
-                  </Link>
-                ))}
-              </h6>
-            </div>
-          )}
-
           {textDetections?.length > 0 && (
             <div style={{
               margin: '12px 0',
@@ -1110,7 +1050,7 @@ const PhotosComponent = function () {
                       color: 'var(--text-secondary)'
                     }}
                   >
-                    &ldquo;{stringifyObject(text.DetectedText).replace(/'/g, '')}&rdquo;
+                    &ldquo;{text.DetectedText}&rdquo;
                   </div>
                 ))}
               </div>
@@ -1167,7 +1107,7 @@ const PhotosComponent = function () {
                       color: 'var(--danger-text)'
                     }}
                   >
-                    {stringifyObject(label.Name).replace(/'/g, '')}
+                    {label.Name}
                   </div>
                 ))}
               </div>
@@ -1177,7 +1117,7 @@ const PhotosComponent = function () {
       )
     } catch (err) {
       console.error('Error rendering recognition data:', err.message)
-      return <div />
+      return null
     }
   }
 

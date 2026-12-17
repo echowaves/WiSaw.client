@@ -162,16 +162,16 @@ describe('detail page empty states (CLS guards)', () => {
     expect(box.parentElement.querySelector('h1')).not.toBeNull()
   })
 
-  it('renders no reserve above the tags panel when a photo has no comments', async () => {
+  it('renders no tags panel or reserve when a photo has neither comments nor recognised content', async () => {
     hydrateWith()
     renderAt({ feedPhoto: FEED_PHOTO })
+    // The labels live in the frame's tag row now, so with no comments and no recognised-text or
+    // moderation the below slot has nothing to show. It renders no panel — an empty .recognition-tags
+    // glass box would be dead space — and still mounts, releasing the footer at its final height.
     await screen.findByText('site footer')
 
-    // An invisible placeholder row used to sit here. Comments and recognitions arrive in the same
-    // record, so this block mounts at its final height either way — the reserve was only a blank
-    // band over the AI tags list (91px measured on a real photo).
     expect(document.querySelector('.comments-section')).toBeNull()
-    expect(document.querySelector("[data-wisaw-slot='below'] .recognition-tags")).not.toBeNull()
+    expect(document.querySelector("[data-wisaw-slot='below'] .recognition-tags")).toBeNull()
   })
 
   it('paints one media node, eagerly, with no thumbnail layer to swap', async () => {
@@ -189,7 +189,10 @@ describe('detail page empty states (CLS guards)', () => {
   })
 
   it('renders comments above the tags panel when a photo has them', async () => {
-    hydrateWith({ comments: [{ id: 'c1', comment: 'great shot' }] })
+    hydrateWith({
+      comments: [{ id: 'c1', comment: 'great shot' }],
+      recognitions: [{ metaData: JSON.stringify({ TextDetections: [{ Id: 't1', Type: 'LINE', DetectedText: 'a stop sign', Confidence: 92 }] }) }]
+    })
     renderAt({ feedPhoto: FEED_PHOTO })
     await screen.findByText('great shot')
 

@@ -160,7 +160,6 @@ const chipStyle = (anchor) => {
 
 const textChips = chipStyle('textDetections.map')
 const moderationChips = chipStyle('moderationLabels.map')
-const pillHelper = photosJs.match(/const getConfidenceStyle = \(confidence\) => \(\{([\s\S]*?)\n\s*\}\)/)?.[1] ?? ''
 
 /* ------------------------------------------- what is measured ------------------------------------------- */
 
@@ -375,11 +374,10 @@ describe('confidence-scaled text', () => {
     const alphaScaled = []
     if (moderationChips.opacity) alphaScaled.push('moderation chips')
     if (textChips.opacity) alphaScaled.push('recognised-text chips')
-    if (/opacity/.test(pillHelper)) alphaScaled.push('recognition label pills')
     expect(alphaScaled).toEqual([])
     // The signal that replaces alpha has to stay in place, or low-confidence labels become
     // indistinguishable from high-confidence ones.
-    for (const [block, label] of [[pillHelper, 'label pills'], [moderationChips.block, 'moderation chips'], [textChips.block, 'recognised-text chips']]) {
+    for (const [block, label] of [[moderationChips.block, 'moderation chips'], [textChips.block, 'recognised-text chips']]) {
       for (const prop of ['fontSize', 'fontWeight']) expect(block, label).toContain(prop)
     }
   })
