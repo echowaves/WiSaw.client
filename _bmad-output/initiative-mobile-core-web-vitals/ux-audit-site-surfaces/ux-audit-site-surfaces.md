@@ -164,6 +164,8 @@ sources:
 
 Sequenced by user impact; each slice is bounded and testable. None require touching the feed's layout-parity or the detail page's LCP/CLS contracts. Items marked † are currently **pinned as intended by a test** — the slice must update that test deliberately, not regress it.
 
+**Build status (2026-12-17):** H-1 + H-3 built — see `plan-h-1-home-feed-feedback.md`. H-2 (footer-on-Home) and T-1 (Privacy Policy) are **won't-fix** per the product decisions below. Remaining to build: S-1, S-2†, C-1, C-2, H-4†, H-5, and the craft/test-gap sweep.
+
 | # | Sev | Slice | Target files | Fix | Verification check |
 |---|---|---|---|---|---|
 | H-1† | High | **Home feedback states** | `Home.js`, `FeedGrid.js` | Distinguish loading / error / empty; show a message + retry on failure, a prompt on empty | Failure and zero-results show feedback, not blank; update `feedLayoutParity` + `a11yLandmarks` pins |
@@ -180,10 +182,20 @@ Sequenced by user impact; each slice is bounded and testable. None require touch
 | X-1..X-3 | Low | **Static-page alignment + type unification** | `About.js`, `Terms.js`, shared CSS | Set alignment once on `<main>` (Contact's pattern); reconcile the two type scales | Fewer inline overrides; consistent reflow |
 | A-3, H-6, H-7, H-8, S-3..S-6, C-3..C-5, T-2..T-4, X-4, X-5 | Low | **Craft + test-gap sweep** | various | Empty `<p>`, duplicated caption/alt, invalid input type, search-row extraction, GA-term privacy, new-tab cues, date format, contract-scan + heading-order test coverage | Bounded cleanups; contracts extended to the five surfaces |
 
+## Product decisions (2026-12-17)
+
+Owner rulings on the open questions:
+
+| # | Question | Ruling | Consequence |
+|---|---|---|---|
+| 1 | Home feedback (error/empty/loading) | **Retry button** | Build H-1/H-3: error → message + "Try again"; loading → spinner; empty → minimal message |
+| 2 | Contact content vs SEO promise | **Grow the page** to deliver the promised specifics | Build C-2: present reporting / removal / licensing / feedback (needs destinations — see open questions) |
+| 3 | Privacy Policy reference (T-1) | **Keep it as is** | Won't fix — the Terms wording and Footer label stay unchanged |
+| 4 | Footer-on-Home (H-2) | **Deliberate** — Home is an infinite-scroll page and scrolling to the bottom is usually impractical | Won't fix — Home intentionally has no footer |
+
 ## Open questions
 
-- **Home feedback UX:** what should Home show on error vs empty vs loading — a retry button, a "browse popular" prompt, or the Search spinner alone? The current blank is pinned as intended, so the product needs to say what replaces it. [ASSUMPTION: error → message + retry, empty → prompt, loading → spinner]
-- **Contact content vs SEO promise:** should the Contact page grow the promised specifics (reporting/removal/licensing/feedback), or should the meta description be narrowed to match the two generic support links? This may need the backend (the SEO copy is generated there). [ASSUMPTION: narrow the description unless a form is planned]
-- **Privacy Policy:** is a privacy page planned, or should the Terms agreement and Footer label stop referencing one? Compliance-relevant — needs an owner decision. [ASSUMPTION: reword until a privacy page exists]
-- **Footer-on-Home intent:** was the missing Home footer deliberate (a cleaner first paint) or an oversight? Adding it changes the homepage's first-frame handoff, so confirm before building. [ASSUMPTION: oversight — every other surface has it]
-- **Formal accessibility bar:** same open question as the detail audit — pragmatic pass (existing contracts + the fixes above) or formal WCAG AA certification? [ASSUMPTION: pragmatic pass]
+- **Contact specifics (blocking C-2):** the page must deliver photo/video reporting, removal requests, licensing questions, and product feedback. What should each offer — a link to the support form, an email address, or something else? Today the page routes everything to `echowaves.com/support`.
+- **Formal accessibility bar:** same open question as the detail audit — is WCAG AA certification a requirement, or is the pragmatic pass (existing contracts + the fixes above) the target? [ASSUMPTION: pragmatic pass]
+
+*(The other open questions — Home feedback, Contact direction, Privacy Policy, footer-on-Home — are resolved by the rulings above.)*
