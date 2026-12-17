@@ -2,13 +2,6 @@
 import { useEffect, useState } from 'react'
 import { Helmet } from '@dr.pogodin/react-helmet'
 
-import { useNavigate } from 'react-router-dom'
-
-import Button from 'react-bootstrap/Button'
-import Col from 'react-bootstrap/Col'
-import Form from 'react-bootstrap/Form'
-import Row from 'react-bootstrap/Row'
-
 // import ReactGA from 'react-ga'
 import ReactGA from 'react-ga4'
 
@@ -26,16 +19,15 @@ import { gql } from '@apollo/client'
 import * as CONST from '../consts'
 import FeedGrid, { FeedLoader } from './FeedGrid'
 import RouteSeo from './RouteSeo'
+import SearchForm from './SearchForm'
 
 const Home = function () {
   const [photos, setPhotos] = useState([])
   const [pageNumber, setPageNumber] = useState(0)
   const [noMoreData, setNoMoreData] = useState(true)
-  const [searchText, setSearchText] = useState('')
   // 'loading' | 'ready' | 'error' for the first feed page (audit H-1). The feedback states below
   // only matter while the feed area is empty, so this tracks the fetch that fills it.
   const [feedStatus, setFeedStatus] = useState('loading')
-  const navigate = useNavigate()
 
   const init = async () => {
     ReactGA.send({
@@ -107,53 +99,6 @@ const Home = function () {
       }
     }
   }
-  const handleSearch = function (event) {
-    if (event) {
-      event.preventDefault()
-    }
-
-    if (searchText && searchText.trim()) {
-      navigate(`/search/${encodeURIComponent(searchText.trim())}`)
-      setSearchText('')
-    }
-  }
-  const searchTextHandler = function (event) {
-    setSearchText(event.target.value)
-    // console.log(event.target.value)
-  }
-
-  const renderSearchComponent = function () {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'right',
-          // alignItems: 'center',
-          paddingBottom: '10px'
-        }}
-      >
-        <Form onSubmit={handleSearch}>
-          <Row>
-            <Col xs='auto'>
-              <Form.Control
-                type='input'
-                placeholder='What are you looking for...'
-                value={searchText}
-                onChange={searchTextHandler}
-                aria-label='Search input'
-              />
-            </Col>
-            <Col xs='auto'>
-              <Button variant='primary' type='submit'>
-                Search
-              </Button>
-            </Col>
-          </Row>
-        </Form>
-      </div>
-    )
-  }
-
   const retryFeed = function () {
     setFeedStatus('loading')
     retrievePhotos()
@@ -268,7 +213,7 @@ const Home = function () {
           As photographers, we often worry too much about getting everything perfect,
           and in doing so, we miss great opportunities.
       </h2>
-      {renderSearchComponent()}
+      <SearchForm />
       {renderFeedFeedback()}
     </FeedGrid>
   )

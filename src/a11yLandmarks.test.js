@@ -149,6 +149,11 @@ const expectSingleMain = () => {
   return found[0]
 }
 
+// Heading levels of everything inside a subtree, in document order - the shared shape of the
+// outline guards (audit C-1 on Contact, X-5 across the site).
+const headingLevels = (root) =>
+  [...root.querySelectorAll('h1, h2, h3, h4, h5, h6')].map((heading) => Number(heading.tagName[1]))
+
 // The frame Lambda@Edge serves, built by the shared template rather than hand-written, so these
 // cases measure the same bytes the browser gets. withStyle: false because the real page carries that
 // sheet once and jsdom does not care either way.
@@ -262,8 +267,7 @@ describe('route landmarks', () => {
     const main = document.querySelector('main')
 
     // C-1: the old page jumped h1 -> h3. No heading may skip a level on the way down.
-    const levels = [...main.querySelectorAll('h1, h2, h3, h4, h5, h6')]
-      .map((heading) => Number(heading.tagName[1]))
+    const levels = headingLevels(main)
     expect(levels.length).toBeGreaterThan(1)
     for (let i = 1; i < levels.length; i++) {
       expect(levels[i], `h${levels[i]} follows h${levels[i - 1]} without skipping a level`)
@@ -274,6 +278,31 @@ describe('route landmarks', () => {
     const linkTexts = [...main.querySelectorAll('a')].map((anchor) => anchor.textContent)
     for (const category of ['Report a photo or video', 'Request removal of your content', 'Ask about licensing', 'Send product feedback']) {
       expect(linkTexts.some((text) => text.includes(category)), `offers "${category}"`).toBe(true)
+    }
+  })
+
+  it.each([
+    '/',
+    '/search',
+    '/search/lake',
+    '/search/zzznothing',
+    '/about',
+    '/contact',
+    '/terms'
+  ])('keeps the %s heading outline unbroken (audit X-5)', async (path) => {
+    // The search routes need a feed like the landmark sweep above; everything else is static.
+    api.feed = path === '/search/lake'
+      ? { photos: [FEED_PHOTO], batch: '0', noMoreData: true }
+      : null
+    await mountRoute(path)
+
+    const levels = headingLevels(document.querySelector('main'))
+    expect(levels.length).toBeGreaterThan(0)
+    // Audit S-1: every route now opens at h1 - the term-less search page used to start at h2.
+    expect(levels[0], 'the outline starts at h1').toBe(1)
+    for (let i = 1; i < levels.length; i++) {
+      expect(levels[i], `h${levels[i]} follows h${levels[i - 1]} without skipping a level`)
+        .toBeLessThanOrEqual(levels[i - 1] + 1)
     }
   })
 

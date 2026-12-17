@@ -365,16 +365,18 @@ describe('feed layout parity between / and /search/:term', () => {
 
   it.each([
     ['/', 'Unaltered Photos and Videos'],
-    ['/search/lake', 'Nothing found']
-  ])('settles %s on its own empty state when the query fails', async (path, expected) => {
+    ['/search/lake', "Search didn't load"]
+  ])('settles %s on its own failure state when the query fails', async (path, expected) => {
     api.fail = true
     const unmount = await mountRoute(path)
 
     const mains = document.querySelectorAll('main')
     expect(mains).toHaveLength(1)
     expect(document.querySelector('.masonry-grid')).toBeNull()
-    // A failure must land on the page's own empty state. Asserting only the landmark would also
-    // pass if the route stayed stuck on its loading frame forever.
+    // A failure must land on the route's own failure state - Home keeps its h1 plus the retryable
+    // feedback (H-1), Search says the search failed instead of the success-shaped "Nothing found"
+    // (S-2). Asserting only the landmark would also pass if the route stayed stuck on its loading
+    // frame forever.
     expect(mains[0].textContent).toContain(expected)
     expect(mains[0].className).not.toBe('initial-loading-container')
     unmount()
@@ -395,6 +397,27 @@ describe('feed layout parity between / and /search/:term', () => {
     const unmount = await mountRoute('/')
     const retry = retryButton()
     expect(retry).not.toBeNull()
+
+    // Connection back: the retry re-issues the query and the feed paints over the error state.
+    api.fail = false
+    api.feed = { photos: RECORDS, batch: '0', noMoreData: true }
+    fireEvent.click(retry)
+    await settle()
+
+    expect(retryButton()).toBeNull()
+    expect(cardFor(LANDSCAPE_ID)).not.toBeNull()
+    unmount()
+  })
+
+  it('recovers Search when the retry is pressed after a failed search (audit S-2)', async () => {
+    api.fail = true
+    const unmount = await mountRoute('/search/lake')
+    const retry = retryButton()
+    expect(retry).not.toBeNull()
+    const main = document.querySelector('main')
+    expect(main.textContent).toContain("Search didn't load")
+    // The success-shaped empty state must not shadow the failure.
+    expect(main.textContent).not.toContain('Nothing found')
 
     // Connection back: the retry re-issues the query and the feed paints over the error state.
     api.fail = false
