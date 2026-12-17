@@ -113,6 +113,15 @@
     max-width: 100%;
 }
 
+/* Cold-loading placeholder for the media box. The width/height stay inline — they are the
+   reserved aspect-ratio geometry, pinned by the CLS test — and the inline `maxWidth` that
+   duplicated `.crop`'s `max-width` is dropped (audit R-2); only the static centring moves. */
+.crop--placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 /* ---- Recognition tags ---- */
 .recognition-tags {
     margin: 14px 0;
@@ -219,14 +228,106 @@
     margin: 2px 0 0;
 }
 
-.text-detection {
-    color: var(--link);
+/* The first comment leads the block; the rest sit at body size (audit R-2). Compound selectors
+   so the modifier wins the cascade regardless of source order — the same convention as
+   `.recognition-tags.recognition-tags--slot`. Values match the inline sizes these replace;
+   font-weight 400 already lives on `.comment-text`, so `--rest` only restates the size. */
+.comment-text.comment-text--lead {
+    font-size: 24px;
     font-weight: 600;
 }
 
+.comment-text.comment-text--rest {
+    font-size: 18px;
+}
+
+/* Everything below the media box, and the small spacer after it. The spacer's old inline
+   `align: 'center'` was not a CSS property and is dropped (audit R-2). */
+.below-media {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.below-media-spacer {
+    margin: 6px;
+}
+
+/* ---- Detail wording panels (audit R-2: moved out of inline styles) ----
+   Shared container for the recognised-text and content-moderation panels and the heading /
+   chip-row scaffolding inside them. Every value is byte-identical to the inline style it
+   replaces — this slice relocates, it does not redesign. */
+.detail-panel {
+    margin: 12px 0;
+    padding: 18px;
+    background: var(--bg-raised);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+}
+
+.detail-panel-heading {
+    text-align: center;
+    margin-bottom: 12px;
+    padding: 6px 0;
+}
+
+.detail-panel-heading--text {
+    border-bottom: 2px solid rgba(124, 140, 248, 0.15);
+}
+
+.detail-panel-heading--moderation {
+    border-bottom: 2px solid rgba(248, 113, 113, 0.2);
+}
+
+.detail-panel-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.detail-panel-title--text {
+    color: var(--link);
+}
+
+.detail-panel-title--moderation {
+    color: var(--danger-text);
+}
+
+.detail-panel-chips {
+    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+/* Recognised-text chip. These two rules were dormant contrast guards until audit R-2 revived
+   them as the live chip styles; the confidence-scaled fontSize/fontWeight stay inline per
+   record, everything static lives here. The colour is what the inline chip already painted. */
+.text-detection {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    padding: 6px 12px;
+    background: rgba(124, 140, 248, 0.08);
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(124, 140, 248, 0.15);
+    display: inline-block;
+    transition: all 0.3s ease;
+    box-shadow: none;
+}
+
+/* Content-moderation chip — as above, in the moderation palette. */
 .moderation-labels {
     color: var(--danger-text);
-    font-weight: 600;
+    line-height: 1.6;
+    padding: 6px 12px;
+    background: rgba(248, 113, 113, 0.1);
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    display: inline-block;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(248, 113, 113, 0.1);
 }
 
 /* ---- Responsive detail ---- */
@@ -344,6 +445,64 @@
     border-top: 3px solid var(--accent);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
+}
+
+/* ---- Video overlays (audit R-2: moved out of inline styles) ----
+   Layered over the media box in both the adopted and fully client-rendered paths, so the two
+   can never drift apart. Values are byte-identical to the inline styles they replace. */
+.video-play-button {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    font-size: 48px;
+    color: #fff;
+    background-color: rgba(0, 0, 0, 0.6);
+    border-radius: 50%;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.video-loading-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    pointer-events: none;
+}
+
+.video-error-alert {
+    position: absolute;
+    top: 12%;
+    left: 50%;
+    transform: translate(-50%, 0);
+    z-index: 5;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background-color: rgba(0, 0, 0, 0.75);
+    color: #fff;
+    max-width: 90%;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* ---- Fetch-failure state (audit S-4; restyled here by R-2) ---- */
+.detail-error {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.detail-error-copy {
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 10px auto 24px;
+    max-width: 460px;
 }
 
 .infinite-scroll-loader {

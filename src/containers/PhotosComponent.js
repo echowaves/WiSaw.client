@@ -151,6 +151,9 @@ export const detailFrameParts = ({ photo, currPhoto, seoText, paintFullMedia = t
  */
 const RecognitionLabelsSkeleton = () => (
   <div>
+    {/* Inline margin is deliberate (audit R-2): this row's box geometry mirrors the edge frame's
+        own inline-styled tag row, so it stays inline next to the skeleton it mirrors instead of
+        drifting into the app sheet. */}
     <div style={{ margin: '4px 0 8px' }}>
       <h1 className='recognition-tags-h1 skeleton-pill-row' aria-hidden='true'>
         {Array.from({ length: PLACEHOLDER_LABEL_COUNT }, (_, i) => (
@@ -180,23 +183,7 @@ const VideoOverlays = ({ showVideoPlayer, videoReady, videoError, onPlayRequest 
         role='button'
         tabIndex={0}
         aria-label='Play video'
-        style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          zIndex: 4,
-          fontSize: '48px',
-          color: 'white',
-          backgroundColor: 'rgba(0, 0, 0, 0.6)',
-          borderRadius: '50%',
-          width: '80px',
-          height: '80px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'pointer'
-        }}
+        className='video-play-button'
       >
         ▶
       </div>
@@ -204,37 +191,13 @@ const VideoOverlays = ({ showVideoPlayer, videoReady, videoError, onPlayRequest 
 
     {showVideoPlayer && !videoReady && !videoError && (
       <div
-        className='loading-spinner'
+        className='loading-spinner video-loading-overlay'
         aria-label='Loading video'
-        style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          zIndex: 5,
-          pointerEvents: 'none'
-        }}
       />
     )}
 
     {videoError && (
-      <div
-        role='alert'
-        style={{
-          position: 'absolute',
-          top: '12%',
-          left: '50%',
-          transform: 'translate(-50%, 0)',
-          zIndex: 5,
-          padding: '16px 20px',
-          borderRadius: '12px',
-          backgroundColor: 'rgba(0, 0, 0, 0.75)',
-          color: '#ffffff',
-          maxWidth: '90%',
-          textAlign: 'center',
-          pointerEvents: 'none'
-        }}
-      >
+      <div role='alert' className='video-error-alert'>
         {videoError}
       </div>
     )}
@@ -258,7 +221,7 @@ const BelowMediaContent = ({ currPhoto, renderRecognitions }) => {
   // cannot shift it.
   const recognitions = currPhoto.recognitions ? renderRecognitions(currPhoto.recognitions[0]) : null
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+    <div className='below-media'>
       {currPhoto.comments?.length > 0 ? (
         <div className='comments-section'>
           {currPhoto.comments.map((comment, i) => {
@@ -266,18 +229,12 @@ const BelowMediaContent = ({ currPhoto, renderRecognitions }) => {
             return (
               <div key={comment.id}>
                 {i === 0 && (
-                  <p
-                    className='comment-text'
-                    style={{ fontSize: 24, fontWeight: 600 }}
-                  >
+                  <p className='comment-text comment-text--lead'>
                     {comment.comment}
                   </p>
                 )}
                 {i > 0 && (
-                  <p
-                    className='comment-text'
-                    style={{ fontSize: 18, fontWeight: 400 }}
-                  >
+                  <p className='comment-text comment-text--rest'>
                     {comment.comment}
                   </p>
                 )}
@@ -288,7 +245,7 @@ const BelowMediaContent = ({ currPhoto, renderRecognitions }) => {
         </div>
       ) : null}
       {recognitions ? <div className='recognition-tags'>{recognitions}</div> : null}
-      <div style={{ margin: '6px', align: 'center' }} />
+      <div className='below-media-spacer' />
     </div>
   )
 }
@@ -1040,59 +997,25 @@ const PhotosComponent = function () {
       return (
         <div>
           {textDetections?.length > 0 && (
-            <div style={{
-              margin: '12px 0',
-              padding: '18px',
-              background: 'var(--bg-raised)',
-              borderRadius: 'var(--radius-lg)',
-              border: '1px solid var(--border)',
-              boxShadow: 'var(--shadow-sm)'
-            }}
-            >
-              <div style={{
-                textAlign: 'center',
-                marginBottom: '12px',
-                padding: '6px 0',
-                borderBottom: '2px solid rgba(124, 140, 248, 0.15)'
-              }}
-              >
+            <div className='detail-panel'>
+              <div className='detail-panel-heading detail-panel-heading--text'>
                 {/* h2, not h3: the frame's h1 is the only other heading on the page, and a skipped
-                    level breaks the outline (axe heading-order). The inline styles carry the look,
-                    so the level is purely semantic. */}
-                <h2 style={{
-                  fontSize: '18px',
-                  fontWeight: '700',
-                  margin: '0',
-                  color: 'var(--link)'
-                }}
-                >
+                    level breaks the outline (axe heading-order). The level is purely semantic; the
+                    look lives in the stylesheet (audit R-2). */}
+                <h2 className='detail-panel-title detail-panel-title--text'>
                   {/* The emoji stay visual but leave the accessible name (audit C-1): a screen
                       reader announces "Recognized Text", not a pencil. */}
                   <span aria-hidden="true">📝 </span>Recognized Text
                 </h2>
               </div>
-              <div style={{
-                textAlign: 'center',
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'center',
-                gap: '6px'
-              }}
-              >
+              <div className='detail-panel-chips'>
                 {textDetections.map((text) => (
                   <div
-                    key={text.Id} style={{
+                    key={text.Id}
+                    className='text-detection'
+                    style={{
                       fontSize: `${Math.max(Math.min(text.Confidence, 100), 60)}%`,
-                      lineHeight: 1.6,
-                      fontWeight: Math.max(500, 500 + (text.Confidence / 100) * 200),
-                      padding: '6px 12px',
-                      background: 'rgba(124, 140, 248, 0.08)',
-                      borderRadius: 'var(--radius-md)',
-                      border: '1px solid rgba(124, 140, 248, 0.15)',
-                      display: 'inline-block',
-                      transition: 'all 0.3s ease',
-                      boxShadow: 'none',
-                      color: 'var(--text-secondary)'
+                      fontWeight: Math.max(500, 500 + (text.Confidence / 100) * 200)
                     }}
                   >
                     &ldquo;{text.DetectedText}&rdquo;
@@ -1106,55 +1029,21 @@ const PhotosComponent = function () {
           )}
 
           {moderationLabels?.length > 0 && (
-            <div style={{
-              margin: '12px 0',
-              padding: '18px',
-              background: 'var(--bg-raised)',
-              borderRadius: 'var(--radius-lg)',
-              border: '1px solid var(--border)',
-              boxShadow: 'var(--shadow-sm)'
-            }}
-            >
-              <div style={{
-                textAlign: 'center',
-                marginBottom: '12px',
-                padding: '6px 0',
-                borderBottom: '2px solid rgba(248, 113, 113, 0.2)'
-              }}
-              >
-                <h2 style={{
-                  fontSize: '18px',
-                  fontWeight: '700',
-                  margin: '0',
-                  color: 'var(--danger-text)'
-                }}
-                >
+            <div className='detail-panel'>
+              <div className='detail-panel-heading detail-panel-heading--moderation'>
+                <h2 className='detail-panel-title detail-panel-title--moderation'>
                   {/* As above: the warning sign is decoration; the name is "Content Moderation". */}
                   <span aria-hidden="true">⚠️ </span>Content Moderation
                 </h2>
               </div>
-              <div style={{
-                textAlign: 'center',
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'center',
-                gap: '6px'
-              }}
-              >
+              <div className='detail-panel-chips'>
                 {moderationLabels.map((label) => (
                   <div
-                    key={label.Name} style={{
+                    key={label.Name}
+                    className='moderation-labels'
+                    style={{
                       fontSize: `${Math.max(Math.min(label.Confidence, 100), 60)}%`,
-                      lineHeight: 1.6,
-                      fontWeight: Math.max(500, 500 + (label.Confidence / 100) * 200),
-                      padding: '6px 12px',
-                      background: 'rgba(248, 113, 113, 0.1)',
-                      borderRadius: 'var(--radius-md)',
-                      border: '1px solid rgba(248, 113, 113, 0.3)',
-                      display: 'inline-block',
-                      transition: 'all 0.3s ease',
-                      boxShadow: '0 2px 8px rgba(248, 113, 113, 0.1)',
-                      color: 'var(--danger-text)'
+                      fontWeight: Math.max(500, 500 + (label.Confidence / 100) * 200)
                     }}
                   >
                     {label.Name}
@@ -1291,16 +1180,9 @@ const PhotosComponent = function () {
     return (
       <div className='PhotosComponent'>
         <div className='content-container'>
-          <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+          <div className='detail-error'>
             <h1>Couldn't load this page</h1>
-            <p
-              style={{
-                color: 'var(--text-secondary)',
-                lineHeight: 1.55,
-                margin: '10px auto 24px',
-                maxWidth: 460
-              }}
-            >
+            <p className='detail-error-copy'>
               The connection failed before the content arrived - it may be fine. Try again, or
               browse the gallery.
             </p>
@@ -1346,14 +1228,10 @@ const PhotosComponent = function () {
 
           {/* Media box at the final max display size (aspect ratio unknown) */}
           <div
-            className='crop'
+            className='crop crop--placeholder'
             style={{
               width: placeholder.width,
-              height: placeholder.height,
-              maxWidth: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
+              height: placeholder.height
             }}
           >
             <div className='loading-spinner' aria-label='Loading media' />
@@ -1364,6 +1242,10 @@ const PhotosComponent = function () {
             ratio arriving cannot move visible content. The Footer is deliberately
             absent here for the same reason - rendering it made it ride a ~300px
             jump when the square placeholder resolved to the real aspect ratio.
+
+            The inline height is deliberate (audit R-2): the reserve is the JS constant
+            COLD_BELOW_MEDIA_RESERVE and the CLS test pins this style attribute, so it is
+            geometry driven by code rather than styling drift.
           */}
           <div style={{ height: COLD_BELOW_MEDIA_RESERVE, width: '100%' }} />
         </main>

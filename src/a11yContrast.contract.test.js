@@ -134,32 +134,22 @@ const THEMES = {
   dark: { ...lightBase, ...darkMedia }
 }
 
-/* --------------------------------- inline colours in the detail view --------------------------------- */
+/* ------------------------------- confidence pins in the detail view ------------------------------- */
 
-// The detail view paints a few strings with inline styles; each block is located by the marker
-// text React renders next to it.
-const inlineColor = (source, anchor) => {
-  const at = source.indexOf(anchor)
-  if (at === -1) return ''
-  const found = [...source.slice(Math.max(0, at - 900), at).matchAll(/color:\s*'([^']+)'/g)]
-  return found.length ? found[found.length - 1][1] : ''
-}
-
-const chipStyle = (anchor) => {
+// Audit R-2 moved the chip and heading colours out of the inline styles and into the stylesheet
+// (the `.text-detection` / `.moderation-labels` / `.detail-panel-title--*` classes), so the pairs
+// below measure them with `declaration()`. What stays inline is the per-record confidence
+// fontSize/fontWeight - this helper still reads that block so the confidence-scaled-text spec can
+// pin it, and so a chip that grows an `opacity` back in is caught.
+const chipBlock = (anchor) => {
   const start = photosJs.indexOf(anchor)
   const end = photosJs.indexOf('style={{', start)
   const head = start === -1 || end === -1 ? '' : photosJs.slice(end)
-  const block = head.slice(0, head.match(/\n\s*\}\}/)?.index ?? 900)
-  return {
-    block,
-    color: block.match(/color:\s*'([^']+)'/)?.[1] ?? '',
-    background: block.match(/background:\s*'([^']+)'/)?.[1] ?? '',
-    opacity: /opacity:/.test(block)
-  }
+  return head.slice(0, head.match(/\n\s*\}\}/)?.index ?? 900)
 }
 
-const textChips = chipStyle('textDetections.map')
-const moderationChips = chipStyle('moderationLabels.map')
+const textChipBlock = chipBlock('textDetections.map')
+const moderationChipBlock = chipBlock('moderationLabels.map')
 
 /* ------------------------------------------- what is measured ------------------------------------------- */
 
@@ -222,13 +212,10 @@ const textPairs = () => ([
     fg: declaration(photosCss, ['.recognition-tags a', '.recognition-tags a:hover'], 'color'),
     bg: declaration(photosCss, '.recognition-tags a:hover', 'background')
   },
-  // Dormant rules: nothing in the app renders these classes today (the detail view paints its
-  // recognised-text and moderation labels with inline styles instead). They are measured because a
-  // rule that ships must not ship unreadable, and renaming or reviving one then cannot reintroduce
-  // the failure. Not counted as proof about live text.
-  { name: 'dormant .text-detection rule on a raised panel', fg: declaration(photosCss, '.text-detection', 'color'), bg: RAISED },
-  { name: 'dormant .moderation-labels rule on a raised panel', fg: declaration(photosCss, '.moderation-labels', 'color'), bg: RAISED },
-  { name: 'dormant .moderation-labels rule on a card', fg: declaration(photosCss, '.moderation-labels', 'color'), bg: CARD },
+  // The `.text-detection` / `.moderation-labels` rules were dormant contrast guards until audit
+  // R-2 revived them as the live chip styles. They are now measured on the surface they actually
+  // paint over - their own translucent fill above the raised panel - which is stronger than the
+  // old colour-on-surface dormant guards.
   { name: 'comment body on a raised panel', fg: declaration(photosCss, '.comment-text', 'color'), bg: RAISED },
   { name: 'comment date on a raised panel', fg: declaration(photosCss, '.comment-date', 'color'), bg: RAISED },
   { name: 'search field text', fg: declaration(photosCss, '.form-control', 'color'), bg: RAISED },
@@ -238,17 +225,18 @@ const textPairs = () => ([
   { name: 'search field placeholder', fg: declaration(photosCss, '.form-control::placeholder', 'color'), bg: RAISED },
   {
     name: 'recognised-text chip',
-    fg: textChips.color,
-    bg: { layer: textChips.background, over: RAISED }
+    fg: declaration(photosCss, '.text-detection', 'color'),
+    bg: { layer: declaration(photosCss, '.text-detection', 'background'), over: RAISED }
   },
   {
     name: 'moderation chip',
-    fg: moderationChips.color,
-    bg: { layer: moderationChips.background, over: RAISED }
+    fg: declaration(photosCss, '.moderation-labels', 'color'),
+    bg: { layer: declaration(photosCss, '.moderation-labels', 'background'), over: RAISED }
   },
   // Both headings are 18px at weight 700 — under the 18.66px bold bar, so they need full AA.
-  { name: 'recognised-text heading', fg: inlineColor(photosJs, 'Recognized Text'), bg: RAISED },
-  { name: 'content-moderation heading', fg: inlineColor(photosJs, 'Content Moderation'), bg: RAISED },
+  // Audit R-2 moved their colour out of the inline style into these classes.
+  { name: 'recognised-text heading', fg: declaration(photosCss, '.detail-panel-title--text', 'color'), bg: RAISED },
+  { name: 'content-moderation heading', fg: declaration(photosCss, '.detail-panel-title--moderation', 'color'), bg: RAISED },
 
   // ---- header ----
   { name: 'nav link in the header', fg: declaration(headerCss, '.nav-menu a', 'color'), bg: HEADER },
@@ -371,14 +359,16 @@ describe('dark theme text/surface pairs', () => {
 
 describe('confidence-scaled text', () => {
   it('encodes confidence in size and weight only, so colour is measured at full strength', () => {
-    expect(moderationChips.color).toContain('--danger-text')
+    // Audit R-2 moved the chip colour into the stylesheet; the moderation chip stays full-strength
+    // --danger-text (no alpha), measured by the live pair above.
+    expect(declaration(photosCss, '.moderation-labels', 'color')).toContain('--danger-text')
     const alphaScaled = []
-    if (moderationChips.opacity) alphaScaled.push('moderation chips')
-    if (textChips.opacity) alphaScaled.push('recognised-text chips')
+    if (/opacity:/.test(moderationChipBlock)) alphaScaled.push('moderation chips')
+    if (/opacity:/.test(textChipBlock)) alphaScaled.push('recognised-text chips')
     expect(alphaScaled).toEqual([])
-    // The signal that replaces alpha has to stay in place, or low-confidence labels become
-    // indistinguishable from high-confidence ones.
-    for (const [block, label] of [[moderationChips.block, 'moderation chips'], [textChips.block, 'recognised-text chips']]) {
+    // The signal that replaces alpha has to stay inline (it is per-record), or low-confidence
+    // labels become indistinguishable from high-confidence ones.
+    for (const [block, label] of [[moderationChipBlock, 'moderation chips'], [textChipBlock, 'recognised-text chips']]) {
       for (const prop of ['fontSize', 'fontWeight']) expect(block, label).toContain(prop)
     }
   })
