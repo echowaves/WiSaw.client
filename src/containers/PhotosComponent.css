@@ -54,6 +54,33 @@
     box-shadow: var(--shadow-sm);
 }
 
+/* ---- Detail prev/next nav ----
+   Tucked into the band above the media box so the controls never sit on the photo. The media box
+   top is 36px below the column padding-box top (20px .wsk-main padding-top + 16px .wsk-box
+   margin-top); a compact button at top:4px ends above it, so there is no overlap at any viewport or
+   photo aspect ratio. The nav anchor ([data-wisaw-nav]) stays out of flow, so this adds no shift. */
+.detail-nav {
+    position: absolute;
+    top: 4px;
+    z-index: 10;
+}
+
+.detail-nav--prev {
+    left: 10px;
+}
+
+.detail-nav--next {
+    right: 10px;
+}
+
+/* Compact sizing scoped to the detail nav so it does not leak to the shared .button (also used by
+   AppErrorBoundary). Colour/background are untouched — the contrast contract reads those. */
+.detail-nav .button {
+    padding: 6px 16px;
+    font-size: 13px;
+    line-height: 1.2;
+}
+
 /* ---- Detail content container ---- */
 .content-container {
     width: 100%;

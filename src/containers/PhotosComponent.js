@@ -1206,14 +1206,9 @@ const PhotosComponent = function () {
           to={prevPhotoLink}
           onMouseEnter={() => preloadPhotoPage(prevPhoto?.id)}
           onFocus={() => preloadPhotoPage(prevPhoto?.id)}
-          style={{
-            position: 'absolute',
-            left: '10px',
-            top: '10px',
-            zIndex: 10
-          }}
+          className='detail-nav detail-nav--prev'
         >
-          <div style={{ margin: '4px' }} className='button'>
+          <div className='button'>
             &lt;&nbsp;prev
           </div>
         </Link>
@@ -1230,14 +1225,9 @@ const PhotosComponent = function () {
           to={nextPhotoLink}
           onMouseEnter={() => preloadPhotoPage(nextPhoto?.id)}
           onFocus={() => preloadPhotoPage(nextPhoto?.id)}
-          style={{
-            position: 'absolute',
-            right: '10px',
-            top: '10px',
-            zIndex: 10
-          }}
+          className='detail-nav detail-nav--next'
         >
-          <div style={{ margin: '4px' }} className='button'>
+          <div className='button'>
             next&nbsp;&gt;
           </div>
         </Link>
