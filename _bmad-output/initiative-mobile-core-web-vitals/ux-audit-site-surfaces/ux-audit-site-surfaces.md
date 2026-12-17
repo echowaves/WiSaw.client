@@ -164,7 +164,7 @@ sources:
 
 Sequenced by user impact; each slice is bounded and testable. None require touching the feed's layout-parity or the detail page's LCP/CLS contracts. Items marked † are currently **pinned as intended by a test** — the slice must update that test deliberately, not regress it.
 
-**Build status (2026-12-17):** H-1 + H-3 built — see `plan-h-1-home-feed-feedback.md`. C-1 + C-2 built — see `plan-c-1-c-2-contact-restructure.md`. H-2 (footer-on-Home) and T-1 (Privacy Policy) are **won't-fix** per the product decisions below. Remaining to build: S-1, S-2†, H-4†, H-5, and the craft/test-gap sweep.
+**Build status (2026-12-17):** H-1 + H-3 built — see `plan-h-1-home-feed-feedback.md`. C-1 + C-2 built — see `plan-c-1-c-2-contact-restructure.md`. S-1 + S-2 + H-8 + X-5 (+ GA-term and `type='input'` craft fixes) built — see `plan-s-1-s-2-search-surfaces.md`. H-2 (footer-on-Home) and T-1 (Privacy Policy) are **won't-fix** per the product decisions below. Remaining to build: H-4†, A-1, X-3 (bounded), the craft sweep (About empty `<p>`, new-tab cues, Terms date), X-4 scan extension. Flagged for an owner call, not built: X-1 (two responsive systems) and X-2 (type scale) re-cut pinned contracts for Low-severity cosmetic gain; H-5 (spinner colour is a JSX prop invisible to the `var()` scan, needs a ≥3:1 colour decision); H-6 (caption/alt needs a card-announcement decision in the parity-pinned FeedGrid).
 
 | # | Sev | Slice | Target files | Fix | Verification check |
 |---|---|---|---|---|---|
