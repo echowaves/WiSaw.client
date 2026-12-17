@@ -1017,14 +1017,17 @@ const PhotosComponent = function () {
                 borderBottom: '2px solid rgba(124, 140, 248, 0.15)'
               }}
               >
-                <h3 style={{
+                {/* h2, not h3: the frame's h1 is the only other heading on the page, and a skipped
+                    level breaks the outline (axe heading-order). The inline styles carry the look,
+                    so the level is purely semantic. */}
+                <h2 style={{
                   fontSize: '18px',
                   fontWeight: '700',
                   margin: '0',
                   color: 'var(--link)'
                 }}
                 >📝 Recognized Text
-                </h3>
+                </h2>
               </div>
               <div style={{
                 textAlign: 'center',
@@ -1074,14 +1077,14 @@ const PhotosComponent = function () {
                 borderBottom: '2px solid rgba(248, 113, 113, 0.2)'
               }}
               >
-                <h3 style={{
+                <h2 style={{
                   fontSize: '18px',
                   fontWeight: '700',
                   margin: '0',
                   color: 'var(--danger-text)'
                 }}
                 >⚠️ Content Moderation
-                </h3>
+                </h2>
               </div>
               <div style={{
                 textAlign: 'center',

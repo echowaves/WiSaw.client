@@ -320,6 +320,44 @@ describe('route landmarks', () => {
     await mountRoute('/search/lake')
     expectSingleMain()
   })
+
+  it('keeps the detail heading outline unbroken when recognitions render', async () => {
+    api.detail = {
+      data: {
+        getPhotoAllCurr: {
+          photo: { ...FEED_PHOTO },
+          comments: [],
+          recognitions: [{
+            metaData: JSON.stringify({
+              TextDetections: [{ Id: 't1', Type: 'LINE', DetectedText: 'a stop sign', Confidence: 92 }]
+            })
+          }]
+        }
+      }
+    }
+    await mountRoute(`/photos/${PHOTO_ID}`)
+
+    // Audit A-1: the recognised-text panel used to open at h3 straight under the frame's h1,
+    // skipping a level. No heading may skip on the way down (axe heading-order).
+    const levels = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')]
+      .filter((heading) => !heading.closest('[aria-hidden="true"]'))
+      .map((heading) => Number(heading.tagName[1]))
+    expect(levels.length).toBeGreaterThan(1)
+    for (let i = 1; i < levels.length; i++) {
+      expect(levels[i], `h${levels[i]} follows h${levels[i - 1]} without skipping a level`)
+        .toBeLessThanOrEqual(levels[i - 1] + 1)
+    }
+  })
+
+  it('announces the frame tag row as a named group', async () => {
+    await mountEdgePaintedRoute(`/photos/${PHOTO_ID}`, PHOTO_ID)
+
+    // Audit A-1, client side: the shared template's tag row carries an invisible group name, so a
+    // screen reader hears "Tags" before the links. paintEdgeFrame publishes one label ('lake').
+    const group = document.querySelector('[role="group"][aria-label="Tags"]')
+    expect(group).not.toBeNull()
+    expect(group.querySelectorAll('a[rel="tag"]')).toHaveLength(1)
+  })
 })
 
 describe('the first frame inside the mount point', () => {
