@@ -707,7 +707,10 @@ const PhotosComponent = function () {
         })
       ).data.getPhotoAllCurr
 
-      const { photo } = response
+      // A nullish answer is "no such record", not a failure: only the query itself rejecting is
+      // a failure, and the two must stay distinguishable (audit S-4) - so the catch rethrows
+      // instead of swallowing, and load() owns the failure state from there.
+      const photo = response?.photo
       if (photo) {
         return {
           ...response
@@ -715,6 +718,7 @@ const PhotosComponent = function () {
       }
     } catch (err) {
       console.log({ err }) // eslint-disable-line
+      throw err
     }
     return null
   }, [])
@@ -864,7 +868,12 @@ const PhotosComponent = function () {
       photoPageCache.current.set(photoId, pageData)
       inflightPhotoRequests.current.delete(photoId)
       return pageData
-    })()
+    })().catch((error) => {
+      // A failed page is neither cached nor left in flight: the retry the error state offers
+      // (audit S-4) has to re-issue every leg, not re-hand the same rejection.
+      inflightPhotoRequests.current.delete(photoId)
+      throw error
+    })
 
     inflightPhotoRequests.current.set(photoId, requestPromise)
     return requestPromise
@@ -879,19 +888,20 @@ const PhotosComponent = function () {
     Promise.resolve(buildPhotoPage(photoId)).catch(() => { })
   }, [buildPhotoPage])
 
-  // Paint the moment the current record settles (or keep what is on screen when its fetch failed);
-  // a slow neighbour query must never hold the LCP media hostage.
+  // Paint the moment the current record settles; a failed fetch never reaches here - load()'s
+  // catch owns that state (audit S-4). A slow neighbour query must never hold the LCP media
+  // hostage.
   const paintCurrentPhoto = useCallback((curr) => {
     if (curr == null) {
-      // Failed fetch: keep any content already painted (bootstrapped or cached); only fall
-      // through to NoMatch when nothing valid is on screen. Nothing can grow below the media from
-      // here, so the below slot counts as settled — otherwise a failed record makes the footer sit
-      // out the whole bounded wait for data that will never come.
-      setInternalState((prev) => ({ ...prev, currReady: true, requestComplete: true }))
+      // No such record: keep any content already painted (bootstrapped or cached); only fall
+      // through to the not-found page when nothing valid is on screen. Nothing can grow below
+      // the media from here, so the below slot counts as settled — otherwise a missing record
+      // makes the footer sit out the whole bounded wait for data that will never come.
+      setInternalState((prev) => ({ ...prev, currReady: true, requestComplete: true, fetchFailed: false }))
       return
     }
 
-    setInternalState((prev) => ({ ...prev, currPhoto: curr, currReady: true }))
+    setInternalState((prev) => ({ ...prev, currPhoto: curr, currReady: true, fetchFailed: false }))
   }, [])
 
   const load = useCallback(({ photoId }) => {
@@ -906,6 +916,15 @@ const PhotosComponent = function () {
         return
       }
       paintCurrentPhoto(curr)
+    }).catch((err) => {
+      // Audit S-4: the query itself failed (network, AppSync) - distinct from a record that
+      // answered "no such photo". Content already painted is real and stays; with nothing on
+      // screen the page offers a retry instead of a misleading "That page isn't here".
+      console.log({ err }) // eslint-disable-line
+      if (activePhotoIdRef.current !== photoId) {
+        return
+      }
+      setInternalState((prev) => ({ ...prev, currReady: true, requestComplete: true, fetchFailed: true }))
     })
 
     // Next/prev power the navigation buttons and preloads; they fill in behind the first paint.
@@ -922,6 +941,9 @@ const PhotosComponent = function () {
       }))
       preloadPhotoPage(pageData?.nextPhoto?.photo?.id)
       preloadPhotoPage(pageData?.prevPhoto?.photo?.id)
+    }).catch(() => {
+      // Neighbours are best-effort: only the curr leg can reject, and its catch above already
+      // owns the failure state - a settled record still paints without prev/next buttons.
     })
   }, [buildPhotoPage, fetchCurrPhotoOnce, paintCurrentPhoto, preloadPhotoPage])
 
@@ -1202,7 +1224,7 @@ const PhotosComponent = function () {
     )
   }
 
-  const { currPhoto, currReady } = internalState
+  const { currPhoto, currReady, fetchFailed } = internalState
 
   // Adopted mode: the server painted this exact media node into #root and React owns only a sibling
   // container. Render just the enhancement layer - nav buttons into the page column (the same box
@@ -1244,6 +1266,35 @@ const PhotosComponent = function () {
   // on every prev/next navigation.
   if (currPhoto?.photo) {
     return null
+  }
+
+  // Audit S-4: a failed fetch is not a missing record. With nothing valid on screen the visitor
+  // gets the retry they would otherwise have to guess at - not a misleading "That page isn't
+  // here". Content already painted never reaches this branch (the record branch above wins).
+  if (currReady === true && fetchFailed && !currPhoto?.photo) {
+    return (
+      <div className='PhotosComponent'>
+        <div className='content-container'>
+          <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+            <h1>Couldn't load this page</h1>
+            <p
+              style={{
+                color: 'var(--text-secondary)',
+                lineHeight: 1.55,
+                margin: '10px auto 24px',
+                maxWidth: 460
+              }}
+            >
+              The connection failed before the content arrived - it may be fine. Try again, or
+              browse the gallery.
+            </p>
+            <button type='button' className='button' onClick={() => load({ photoId })}>
+              Try again
+            </button>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   if (currReady === true && (currPhoto === null || currPhoto?.photo === null)) {

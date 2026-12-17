@@ -1,7 +1,7 @@
 /* eslint-disable react/react-in-jsx-scope */
 import { createElement } from 'react'
 
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { HelmetProvider } from '@dr.pogodin/react-helmet'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,10 +9,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // The GraphQL call must never settle by default: these tests pin the *pre-hydration*
 // DOM, which is exactly the frame Cumulative Layout Shift measures. Tests that need
 // the hydrated frame resolve `response` explicitly.
-const api = vi.hoisted(() => ({ response: null }))
+const api = vi.hoisted(() => ({ response: null, error: null }))
 vi.mock('../consts', () => ({
   gqlClient: {
-    query: () => (api.response === null ? new Promise(() => {}) : Promise.resolve(api.response))
+    query: () => {
+      if (api.error) {
+        return Promise.reject(api.error)
+      }
+      return api.response === null ? new Promise(() => {}) : Promise.resolve(api.response)
+    }
   }
 }))
 vi.mock('react-ga4', () => ({ default: { initialize: vi.fn(), send: vi.fn() } }))
@@ -69,6 +74,7 @@ describe('detail page pre-hydration layout (CLS guards)', () => {
   })
 
   afterEach(() => {
+    api.error = null
     api.response = null
     document.body.innerHTML = ''
   })
@@ -145,6 +151,7 @@ describe('detail page empty states (CLS guards)', () => {
   })
 
   afterEach(() => {
+    api.error = null
     api.response = null
     document.body.innerHTML = ''
   })
@@ -219,6 +226,41 @@ describe('detail page empty states (CLS guards)', () => {
     const dates = document.querySelectorAll('.comments-section .comment-date')
     expect(dates).toHaveLength(1)
     expect(dates[0].textContent).toMatch(/^(just now|\d+ \w+ ago)$/)
+  })
+
+  it('shows a retryable error state when the record fetch fails, not "not found" (audit S-4)', async () => {
+    api.error = new Error('AppSync unreachable')
+    renderAt(null)
+
+    // A failed query must not masquerade as a missing record: the retry state, not NoMatch.
+    expect(
+      await screen.findByRole('heading', { level: 1, name: "Couldn't load this page" })
+    ).toBeTruthy()
+    expect(document.body.textContent).not.toContain("That page isn't here")
+
+    // The retry re-issues the request - the failed page was never cached - and once the
+    // connection is back the record paints and the error state clears.
+    api.error = null
+    api.response = {
+      data: {
+        getPhotoAllCurr: { photo: { ...FEED_PHOTO }, comments: [], recognitions: [] }
+      }
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { level: 1, name: "Couldn't load this page" })).toBeNull()
+    })
+  })
+
+  it('still shows the not-found page when the record answers "no such photo" (audit S-4)', async () => {
+    api.response = {
+      data: { getPhotoAllCurr: { photo: null, comments: [], recognitions: [] } }
+    }
+    renderAt(null)
+
+    expect(await screen.findByText("That page isn't here")).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
   })
 
   it('withholds the footer while the record that fills the slot above it is in flight', async () => {
