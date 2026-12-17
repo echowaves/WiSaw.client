@@ -201,7 +201,10 @@ const Home = function () {
       > Unaltered Photos and Videos, Taken with Phone Cameras.
       </h1>
 
-      <h2 style={{
+      {/* Audit H-4: the four-sentence lede used to be an h2 - a section title where the page has
+          an introduction. It is a paragraph now; the inline styles are unchanged so the paint is
+          identical, and index.html's .ff-lede first frame mirrors this element. */}
+      <p style={{
         fontSize: 'clamp(1.1rem, 2.5vw, 1.5rem)',
         lineHeight: '1.4',
         fontWeight: '400',
@@ -212,7 +215,7 @@ const Home = function () {
           because the goal is to capture shots spontaneously, with minimal preparation—just point and shoot.
           As photographers, we often worry too much about getting everything perfect,
           and in doing so, we miss great opportunities.
-      </h2>
+      </p>
       <SearchForm />
       {renderFeedFeedback()}
     </FeedGrid>

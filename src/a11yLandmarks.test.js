@@ -228,6 +228,19 @@ describe('route landmarks', () => {
     expect(main.querySelector(`a[href="/photos/${PHOTO_ID}"]`)).not.toBeNull()
   })
 
+  it('gives Home one h1 and a lede that is a paragraph, not a heading (audit H-4)', async () => {
+    api.feed = { photos: [FEED_PHOTO], batch: '0', noMoreData: true }
+    await mountRoute('/')
+
+    const main = document.querySelector('main')
+    // The four-sentence lede used to be an h2 - a section title where the page has an
+    // introduction. Demoted, not deleted: the copy stays on the page as crawlable text, and
+    // index.html's .ff-lede first frame mirrors the same element.
+    expect(main.querySelectorAll('h1')).toHaveLength(1)
+    expect(main.querySelectorAll('h2, h3, h4, h5, h6')).toHaveLength(0)
+    expect(main.textContent).toContain('point and shoot')
+  })
+
   it.each([
     ['the empty search prompt', '/search', 'Search WiSaw'],
     ['search results', '/search/lake', 'Search results for: lake'],
@@ -457,7 +470,7 @@ describe('the first frame inside the mount point', () => {
 
   it('gives the injector no nested div to stop at', () => {
     // The edge replaces from the mount point to the first closing div. Everything inside that span is
-    // header / nav / a / main / section / h1 / h2 / span / img, so the replaceable span stays exactly
+    // header / nav / a / main / section / h1 / p / span / img, so the replaceable span stays exactly
     // the mount point and every detail-route document the injector touches survives.
     expect(fallback.match(/<\/div>/g)).toHaveLength(1)
     expect(fallback.slice('<div id="root">'.length)).not.toMatch(/<div\b/)

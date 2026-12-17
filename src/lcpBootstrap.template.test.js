@@ -376,9 +376,9 @@ describe('index.html first frame', () => {
     expect(lede['font-size']).toBe('clamp(1.1rem, 2.5vw, 1.5rem)')
     expect(title['line-height']).toBe('1.2')
     expect(lede['line-height']).toBe('1.4')
-    // Home overrides size, line-height, margin and colour - never weight - so the hydrated headings
-    // paint at Bootstrap's reboot weight (500) for the h1 and its own 400 for the h2. A different
-    // number here reflows the same words at handoff.
+    // Home overrides size, line-height, margin and colour - never weight - so the hydrated h1
+    // paints at Bootstrap's reboot weight (500) and the lede, a paragraph since audit H-4, carries
+    // its own inline 400. A different number here reflows the same words at handoff.
     expect(homeJs).not.toMatch(/fontSize: 'clamp\(1\.75rem[^}]*fontWeight/s)
     expect(homeJs).toContain("fontWeight: '400'")
     expect(title['font-weight']).toBe('500')

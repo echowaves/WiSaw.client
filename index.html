@@ -659,14 +659,14 @@
     different pages flickering past. Nothing here pretends to be content: the cards are neutral
     placeholders, aria-hidden, with no photo or media URLs of any kind.
 
-    Every node below is header / nav / a / main / section / h1 / h2 / span / img and each is styled
+    Every node below is header / nav / a / main / section / h1 / p / span / img and each is styled
     by class through the critical block above — never by a nested div. The injector replaces from
     here to the FIRST closing div, so a second one would corrupt every detail-route document it
     touches (src/seo.template.test.js, src/a11yLandmarks.test.js). Header children are in Header.js's
     order (logo, nav, actions, hamburger) because space-between distributes by child count: with two
     children the nav sits flush right and steps left when React paints four.
 
-    The h1 and h2 copy is byte-identical to what Home.js renders: with scripting disabled this is
+    The h1 and lede copy is byte-identical to what Home.js renders: with scripting disabled this is
     the only content on the page, and a crawler reads it from the served HTML.
   -->
   <div id="root">
@@ -691,9 +691,9 @@
     <main class="ff-page">
       <section class="ff-column">
         <h1 class="ff-title">Unaltered Photos and Videos, Taken with Phone Cameras.</h1>
-        <h2 class="ff-lede">It's almost expected that the lighting won't be perfect and the composition might be off at times, because the
+        <p class="ff-lede">It's almost expected that the lighting won't be perfect and the composition might be off at times, because the
           goal is to capture shots spontaneously, with minimal preparation—just point and shoot. As photographers, we often
-          worry too much about getting everything perfect, and in doing so, we miss great opportunities.</h2>
+          worry too much about getting everything perfect, and in doing so, we miss great opportunities.</p>
         <section class="ff-search" aria-hidden="true"><span class="ff-search-field"></span><span class="ff-search-button"></span></section>
         <section class="ff-feed" aria-hidden="true">
           <span class="ff-track"><span class="ff-card ff-card-tall"></span><span class="ff-card"></span></span>
