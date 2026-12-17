@@ -12,7 +12,7 @@
 import { readFileSync } from 'fs'
 import { createElement } from 'react'
 
-import { act, render } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => ({ feed: null, fail: false }))
@@ -118,6 +118,10 @@ const cardFor = (id) => {
   const link = document.querySelector(`main a[href^="/photos/${id}"], main a[href^="/videos/${id}"]`)
   return link?.closest('.home-thumb-card') ?? null
 }
+
+// The Home feed-error retry (audit H-1): located by its label, the way a visitor finds it.
+const retryButton = () =>
+  [...document.querySelectorAll('button')].find((button) => /try again/i.test(button.textContent)) ?? null
 
 /**
  * Everything the two cards must agree on. alt and href are left out on purpose — the search route
@@ -373,6 +377,33 @@ describe('feed layout parity between / and /search/:term', () => {
     // pass if the route stayed stuck on its loading frame forever.
     expect(mains[0].textContent).toContain(expected)
     expect(mains[0].className).not.toBe('initial-loading-container')
+    unmount()
+  })
+
+  it('shows a retryable error state on Home when the feed query fails (audit H-1)', async () => {
+    api.fail = true
+    const unmount = await mountRoute('/')
+
+    // The silent blank is gone: a failure now says so and offers the retry the visitor needs.
+    expect(retryButton()).not.toBeNull()
+    expect(document.querySelector('main').textContent).toContain('Check your connection')
+    unmount()
+  })
+
+  it('recovers Home when the retry is pressed after a failed feed (audit H-1)', async () => {
+    api.fail = true
+    const unmount = await mountRoute('/')
+    const retry = retryButton()
+    expect(retry).not.toBeNull()
+
+    // Connection back: the retry re-issues the query and the feed paints over the error state.
+    api.fail = false
+    api.feed = { photos: RECORDS, batch: '0', noMoreData: true }
+    fireEvent.click(retry)
+    await settle()
+
+    expect(retryButton()).toBeNull()
+    expect(cardFor(LANDSCAPE_ID)).not.toBeNull()
     unmount()
   })
 

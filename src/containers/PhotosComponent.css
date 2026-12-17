@@ -519,6 +519,21 @@
     min-height: 50vh;
 }
 
+/* ---- Feed feedback states (Home, audit H-1) ----
+   The feed area below the intro while the first page is in flight (the shared FeedLoader), failed,
+   or genuinely empty. Class-styled per the R-2 debt pay-down, not inline. */
+.feed-feedback {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.feed-feedback-copy {
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 0 auto 20px;
+    max-width: 420px;
+}
+
 @keyframes spin {
     to {
         transform: rotate(360deg);

@@ -24,7 +24,7 @@ import './PhotosComponent.css'
 import { gql } from '@apollo/client'
 
 import * as CONST from '../consts'
-import FeedGrid from './FeedGrid'
+import FeedGrid, { FeedLoader } from './FeedGrid'
 import RouteSeo from './RouteSeo'
 
 const Home = function () {
@@ -32,6 +32,9 @@ const Home = function () {
   const [pageNumber, setPageNumber] = useState(0)
   const [noMoreData, setNoMoreData] = useState(true)
   const [searchText, setSearchText] = useState('')
+  // 'loading' | 'ready' | 'error' for the first feed page (audit H-1). The feedback states below
+  // only matter while the feed area is empty, so this tracks the fetch that fills it.
+  const [feedStatus, setFeedStatus] = useState('loading')
   const navigate = useNavigate()
 
   const init = async () => {
@@ -85,6 +88,7 @@ const Home = function () {
       setPageNumber(pageNumber + 1)
       setNoMoreData(response.data.feedRecent.noMoreData)
       setPhotos([...photos, ...response.data.feedRecent.photos])
+      setFeedStatus('ready')
       // console.log({pageNumber, noMoreData: response.data.feedRecent.noMoreData})
       return {
         photos: response.data.feedRecent.photos,
@@ -93,6 +97,9 @@ const Home = function () {
       }
     } catch (err) {
       console.error('Error retrieving photos:', err.message)
+      // Audit H-1: a failed first page is a visible error, not a silent blank. Only the first page
+      // can reach an empty feed area, so later (infinite-scroll) failures never surface here.
+      setFeedStatus('error')
       return {
         photos: [],
         batch: '0',
@@ -143,6 +150,40 @@ const Home = function () {
             </Col>
           </Row>
         </Form>
+      </div>
+    )
+  }
+
+  const retryFeed = function () {
+    setFeedStatus('loading')
+    retrievePhotos()
+  }
+
+  // Audit H-1: the feed area below the intro used to sit silently blank while the first page was
+  // in flight, failed, or came back empty. These are the three settled feedback states; the feed
+  // itself (FeedGrid) takes over as soon as there are records.
+  const renderFeedFeedback = function () {
+    if (photos.length > 0) {
+      return null
+    }
+    if (feedStatus === 'loading') {
+      return <FeedLoader label='Loading content' />
+    }
+    if (feedStatus === 'error') {
+      return (
+        <div className='feed-feedback'>
+          <p className='feed-feedback-copy'>
+            The feed didn&apos;t load. Check your connection and try again.
+          </p>
+          <button type='button' className='button' onClick={retryFeed}>
+            Try again
+          </button>
+        </div>
+      )
+    }
+    return (
+      <div className='feed-feedback'>
+        <p className='feed-feedback-copy'>No photos to show right now.</p>
       </div>
     )
   }
@@ -228,6 +269,7 @@ const Home = function () {
           and in doing so, we miss great opportunities.
       </h2>
       {renderSearchComponent()}
+      {renderFeedFeedback()}
     </FeedGrid>
   )
 }
