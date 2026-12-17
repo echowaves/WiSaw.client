@@ -1,0 +1,24 @@
+# Team cross-skill rules — WiSaw.client.
+# Resolved at runtime by _bmad/scripts/resolve_customization.py.
+
+# Project convention (also in CLAUDE.md): dependencies are always exact,
+# never range-prefixed. Covers the skills that add/update dependencies
+# and the review/dev skills that see or dispatch that work.
+
+[[rules]]
+id = "exact-dependency-versions"
+match = ["bmad-build", "bmad-build-auto", "bmad-code-review", "bmad-review", "bmad-qa-generate-e2e-tests"]
+
+[rules.workflow]
+persistent_facts = [
+  "Dependencies are always pinned to the exact full version number. When adding or updating a dependency in package.json (or any manifest), write the full version (e.g. \"apollo-client\": \"3.11.6\") — never a range prefix (^, ~) or a range (>=, *). If a command resolves a range version, rewrite it to the exact version it resolved to.",
+]
+
+[[rules]]
+id = "exact-dependency-versions-dev-agent"
+match = ["bmad-agent-dev"]
+
+[rules.agent]
+persistent_facts = [
+  "Dependencies are always pinned to the exact full version number — never ^ or ~ prefixes, never ranges. This holds for every development skill Amelia invokes.",
+]
