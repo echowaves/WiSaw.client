@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Photo Detail Page — UX Audit</title>
+<style>
+  :root{
+    --accent:#7c8cf8; --link:#2f43c4; --btn-bg:#4f5fd0;
+    --bg:#f5f7fb; --bg-raised:#ffffff; --bg-card:#eef2f8; --surface:#d8e0ef;
+    --border:rgba(15,23,42,.12); --text-primary:#111827; --text-secondary:#4b5563; --text-muted:#5b6472;
+    --shadow-sm:0 1px 3px rgba(15,23,42,.08); --shadow-md:0 4px 12px rgba(15,23,42,.12);
+    --radius-md:10px; --radius-lg:12px; --radius-xl:18px;
+    --strong:#15803d; --strong-bg:#dcfce7; --adequate:#b45309; --adequate-bg:#fef3c7;
+    --friction:#c2410c; --friction-bg:#ffedd5; --broken:#b91c1c; --broken-bg:#fee2e2;
+    --good:#15803d; --high:#c2410c; --medium:#b45309; --low:#4b5563;
+  }
+  [data-theme="dark"]{
+    --bg:#111113; --bg-raised:#1a1a1c; --bg-card:#202022; --surface:#2a2a2d;
+    --border:rgba(255,255,255,.08); --text-primary:#ececf0; --text-secondary:#9e9eab; --text-muted:#91919e;
+    --link:#b0b8ff; --shadow-sm:0 1px 3px rgba(0,0,0,.3); --shadow-md:0 4px 12px rgba(0,0,0,.35);
+    --strong:#4ade80; --strong-bg:rgba(74,222,128,.12); --adequate:#fbbf24; --adequate-bg:rgba(251,191,36,.12);
+    --friction:#fb923c; --friction-bg:rgba(251,146,60,.12); --broken:#f87171; --broken-bg:rgba(248,113,113,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+    line-height:1.6;color:var(--text-primary);background:var(--bg);padding:32px 20px 64px}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{font-size:1.7rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:36px 0 12px}
+  .sub{color:var(--text-secondary);margin:0 0 20px}
+  .verdict{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-xl);
+    box-shadow:var(--shadow-md);padding:20px 22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .overall{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:120px}
+  .overall .big{font-size:1.5rem;font-weight:700;padding:8px 18px;border-radius:var(--radius-lg)}
+  .verdict p{margin:0;color:var(--text-secondary);flex:1;min-width:260px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:8px}
+  .dim{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-lg);
+    padding:14px;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;text-align:left}
+  .dim:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+  .dim .name{font-size:.8rem;color:var(--text-muted);margin-bottom:6px;min-height:2.2em}
+  .dim .rate{display:inline-block;font-weight:700;font-size:.85rem;padding:4px 12px;border-radius:999px}
+  .badge{display:inline-block;font-weight:700;font-size:.78rem;padding:3px 10px;border-radius:999px;letter-spacing:.3px}
+  .r-Strong{color:var(--strong);background:var(--strong-bg)}
+  .r-Adequate{color:var(--adequate);background:var(--adequate-bg)}
+  .r-Friction{color:var(--friction);background:var(--friction-bg)}
+  .r-Broken{color:var(--broken);background:var(--broken-bg)}
+  .blockers{counter-reset:b;list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}
+  .blockers li{background:var(--bg-raised);border:1px solid var(--border);border-left:4px solid var(--friction);
+    border-radius:var(--radius-md);padding:12px 14px}
+  .blockers li b{display:block;margin-bottom:2px}
+  .blockers li span{color:var(--text-secondary);font-size:.9rem}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+  .controls .lbl{font-size:.8rem;color:var(--text-muted);margin-right:2px}
+  .chip{border:1px solid var(--border);background:var(--bg-raised);color:var(--text-secondary);
+    padding:6px 12px;border-radius:999px;font-size:.8rem;cursor:pointer;font-weight:600}
+  .chip.active{background:var(--btn-bg);border-color:var(--btn-bg);color:#fff}
+  .finding{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-md);
+    padding:14px 16px;margin-bottom:10px}
+  .finding .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .finding .fid{font-weight:700;font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--text-muted)}
+  .finding .ftitle{font-weight:600}
+  .finding .fdim{font-size:.72rem;color:var(--text-muted);background:var(--bg-card);padding:2px 8px;border-radius:999px}
+  .finding .fdetail{color:var(--text-secondary);font-size:.9rem}
+  .finding code{background:var(--bg-card);padding:1px 5px;border-radius:5px;font-size:.82em;
+    font-family:ui-monospace,Menlo,monospace;word-break:break-word}
+  .sev-High{color:var(--high);background:var(--friction-bg)}
+  .sev-Medium{color:var(--medium);background:var(--adequate-bg)}
+  .sev-Low{color:var(--low);background:var(--bg-card)}
+  .sev-Good{color:var(--good);background:var(--strong-bg)}
+  .slice{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-md);
+    padding:14px 16px;margin-bottom:10px}
+  .slice .stop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  .slice h3{margin:0;font-size:1rem}
+  .slice .meta{color:var(--text-muted);font-size:.8rem;margin-top:2px}
+  .slice .fix{margin:8px 0 0;color:var(--text-secondary);font-size:.9rem}
+  .slice .verify{margin:6px 0 0;font-size:.85rem;color:var(--text-secondary)}
+  .slice .verify b{color:var(--text-primary)}
+  .copy{border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);border-radius:var(--radius-md);
+    padding:7px 12px;font-size:.78rem;cursor:pointer;font-weight:600;white-space:nowrap}
+  .copy:hover{border-color:var(--accent)}
+  .copy.done{background:var(--strong-bg);color:var(--strong);border-color:var(--strong)}
+  .theme-btn{position:fixed;top:14px;right:14px;border:1px solid var(--border);background:var(--bg-raised);
+    color:var(--text-primary);border-radius:999px;padding:8px 12px;cursor:pointer;font-size:.85rem}
+  .foot{margin-top:40px;color:var(--text-muted);font-size:.8rem}
+  a{color:var(--link)}
+  .empty{color:var(--text-muted);font-size:.9rem;padding:8px 0}
+</style>
+</head>
+<body>
+<button class="theme-btn" id="themeBtn" aria-label="Toggle theme">◐ theme</button>
+<div class="wrap">
+  <h1>Photo Detail Page — UX Audit</h1>
+  <p class="sub">Routes <code>/photos/:id</code> &amp; <code>/videos/:id</code> · <code>PhotosComponent.js</code> + shared edge frame · 2026-12-16</p>
+
+  <div class="verdict">
+    <div class="overall">
+      <span class="big badge r-Friction">Friction</span>
+      <span style="font-size:.75rem;color:var(--text-muted)">overall</span>
+    </div>
+    <p>Architecturally strong — exact edge/client parity, CLS-tuned loading, real AA contrast discipline — but the
+    wording/tag layer and mobile control placement carry concentrated friction. <b>Improvable, not broken:</b> every fix
+    is bounded and none threaten the LCP/CLS contract.</p>
+  </div>
+
+  <h2>Six-dimension scorecard <span style="font-weight:400;font-size:.8rem;color:var(--text-muted)">(click a card to filter)</span></h2>
+  <div class="grid" id="grid"></div>
+
+  <h2>Top three high-impact blockers</h2>
+  <ol class="blockers">
+    <li><b>Prev/next controls overlap the photo on mobile</b><span>The core browse affordance sits on top of the image at phone widths.</span></li>
+    <li><b>Tag rows are duplicated &amp; inconsistent; apostrophes render as a stray backslash</b><span>A visible craft defect that also confuses “what are the tags.”</span></li>
+    <li><b>No clear way back to the gallery or to search from a photo</b><span>A visitor on a deep link has no obvious next step.</span></li>
+  </ol>
+
+  <h2>Findings</h2>
+  <div class="controls" id="sevControls"><span class="lbl">Severity</span></div>
+  <div class="controls" id="dimControls"><span class="lbl">Dimension</span></div>
+  <div id="findings"></div>
+
+  <h2>Remediation backlog <span style="font-weight:400;font-size:.8rem;color:var(--text-muted)">(copy a slice as a build prompt)</span></h2>
+  <div id="slices"></div>
+
+  <p class="foot">Grounded in verified code paths — no screenshots. Full evidence &amp; reasoning:
+  <code>ux-audit-photo-detail.md</code>. Accessibility treated as a pragmatic pass (existing contrast contract), not formal WCAG.</p>
+</div>
+
+<script>
+const DIMS = [
+  {id:"usability", name:"Usability & task clarity", rate:"Friction"},
+  {id:"craft", name:"Visual hierarchy & craft", rate:"Friction"},
+  {id:"states", name:"State & edge coverage", rate:"Adequate"},
+  {id:"a11y", name:"Accessibility & keyboard", rate:"Adequate"},
+  {id:"responsive", name:"Responsive & consistency", rate:"Friction"},
+];
+const DIMNAME = Object.fromEntries(DIMS.map(d=>[d.id,d.name]));
+const FINDINGS = [
+  {id:"U-1",dim:"usability",sev:"High",title:"Only in-frame “back” is SEO-shaped text",detail:"A <nav> link reading “WiSaw - free authentic stock photos and videos” reads like anchor text, not a control. <code>detailTemplate.generated.js:222-225</code>"},
+  {id:"U-2",dim:"usability",sev:"High",title:"No search from the detail chrome",detail:"Site nav is only About/Contact/Terms; a visitor who likes a photo can't pivot to search without going home first. <code>Header.js:48-78</code>"},
+  {id:"U-3",dim:"usability",sev:"Medium",title:"Comments show text only — no author/date/count",detail:"Can't tell who said it or when. <code>PhotosComponent.js:244-266</code>"},
+  {id:"U-4",dim:"usability",sev:"Medium",title:"First comment doubles as the photo's caption/alt",detail:"A casual “nice!” becomes the page's public description. <code>PhotosComponent.js:248-255, :112</code>"},
+  {id:"U-5",dim:"usability",sev:"Low",title:"No photo provenance surfaced",detail:"Capture date / photographer / dimensions are fetched but not shown — part of the “authentic photos” value. <code>PhotosComponent.js:671-682</code>"},
+  {id:"U-6",dim:"usability",sev:"Low",title:"Prev/next unlabeled as to destination",detail:"“&lt; prev” / “next &gt;” give no preview of where you'll land. <code>PhotosComponent.js:1216-1242</code>"},
+  {id:"V-1",dim:"craft",sev:"High",title:"Headings used as a confidence/style device",detail:"Tags render as <h2>…<h6>; semantically wrong and breaks the outline. <code>PhotosComponent.js:1005-1059</code>"},
+  {id:"V-2",dim:"craft",sev:"High",title:"Tag rows rendered twice, different styling & index ranges",detail:"Frame row = labels 0–8 (plain links); pill row starts at index 3. Labels 3–7 appear twice. <code>detailTemplate.generated.js:213-220</code> · <code>PhotosComponent.js:1006-1058</code>"},
+  {id:"V-3",dim:"craft",sev:"High",title:"Apostrophe corruption in tag/text pills",detail:"<code>stringifyObject(name).replace(/'/g,'')</code> leaves the escape backslash: “don't” → “don\\t”. Frame row escapes correctly, so the two renderers disagree. <code>PhotosComponent.js:1012,1113,1170</code>"},
+  {id:"V-4",dim:"craft",sev:"Medium",title:"Confidence encoded with transform:scale() on links",detail:"Scales the whole pill — can clip/overlap neighbours and blur text; low-confidence shrinks below readable size. <code>PhotosComponent.js:994-999</code>"},
+  {id:"V-5",dim:"craft",sev:"Medium",title:"Emoji used as section headings",detail:"“📝 Recognized Text”, “⚠️ Content Moderation” — off-brand and announced by screen readers. <code>PhotosComponent.js:1086,1143</code>"},
+  {id:"V-6",dim:"craft",sev:"Low",title:"Frame title/description have no scoped styling",detail:"Fall back to global/browser defaults; can drift from the app type scale. <code>detailTemplate.generated.js:61-77</code>"},
+  {id:"V-7",dim:"craft",sev:"Low",title:"Inline-style sprawl vs CSS classes",detail:"Inconsistent and hard to theme; some inline values duplicate class rules. <code>PhotosComponent.js</code> vs <code>PhotosComponent.css</code>"},
+  {id:"S-1",dim:"states",sev:"Good",title:"Loading reserves exact geometry to prevent CLS",detail:"Skeleton label row + media box with bounded waits so the footer can't strand. <code>PhotosComponent.js:141-151,1320-1354</code>"},
+  {id:"S-2",dim:"states",sev:"Good",title:"Video error + broken-media fallback keep reserved geometry",detail:"<code>PhotosComponent.js:209-229</code> · <code>detailTemplate.generated.js:73,81</code>"},
+  {id:"S-3",dim:"states",sev:"Medium",title:"Not-found state is a bare URL dump",detail:"“No photo found {pathname}” with no recovery action. <code>NoMatch.js:21-26</code>"},
+  {id:"S-4",dim:"states",sev:"Low",title:"Record fetch failures swallowed to console",detail:"A failed getPhotoAllCurr silently keeps stale/blank content. <code>PhotosComponent.js:705-707</code>"},
+  {id:"S-5",dim:"states",sev:"Low",title:"No engage prompt on empty comments",detail:"Confirm whether the web detail page is view-only by design. <code>PhotosComponent.js:244-267</code>"},
+  {id:"A-1",dim:"a11y",sev:"Good",title:"WCAG-AA contrast measured in both themes",detail:"Contract test + text-safe tokens separated from brand fills. <code>a11yContrast.contract.test.js</code> · <code>index.css:13-21</code>"},
+  {id:"A-2",dim:"a11y",sev:"Good",title:"Landmark hygiene: one main, footer outside main",detail:"Preserves contentinfo. <code>detailTemplate.generated.js:153-184</code> · <code>detailSkeleton.js:159-166</code>"},
+  {id:"A-3",dim:"a11y",sev:"High",title:"Broken heading outline; no “Tags” region label",detail:"Tags masquerade as h2…h6 under the h1 title. <code>PhotosComponent.js:1005-1059</code>"},
+  {id:"A-4",dim:"a11y",sev:"Medium",title:"Confidence conveyed only visually",detail:"No text/ARIA equivalent — invisible to non-visual and low-vision users. <code>PhotosComponent.js:994-999</code>"},
+  {id:"A-5",dim:"a11y",sev:"Medium",title:"scale() can drop tag targets below ~24px",detail:"And blurs text. <code>PhotosComponent.js:997</code>"},
+  {id:"A-6",dim:"a11y",sev:"Low",title:"Emoji headings announced; play glyph should be aria-hidden",detail:"<code>PhotosComponent.js:1086,1143,190</code>"},
+  {id:"A-7",dim:"a11y",sev:"Low",title:"No :focus-visible style on .button",detail:"Prev/next are real links (good); ensure a visible focus ring. <code>PhotosComponent.css:30-55</code>"},
+  {id:"R-1",dim:"responsive",sev:"High",title:"Prev/next overlap the photo on small screens",detail:"Nav anchor at column top, buttons at top:10px; mobile media is calc(100vw - 40px) wide. <code>detailSkeleton.js:154-157</code> · <code>PhotosComponent.js:1209-1238</code> · <code>detailTemplate.generated.js:69</code>"},
+  {id:"R-2",dim:"responsive",sev:"Medium",title:"Consistency drift between the two tag renderers",detail:"Same “tag”, two looks; inline styles diverge from classes."},
+  {id:"R-3",dim:"responsive",sev:"Low",title:"Frame wording unstyled across edge vs client paints",detail:"Can render differently from the app type scale."},
+  {id:"R-4",dim:"responsive",sev:"Low",title:"Control-over-media placement under-considered",detail:"Breakpoints exist, but R-1 shows the interaction wasn't worked through. <code>PhotosComponent.css:189-208</code>"},
+];
+const SLICES = [
+  {id:"R-1",sev:"High",title:"Stop prev/next overlapping the photo on mobile",target:"PhotosComponent.js (renderNavigationButtons), detailSkeleton.js (nav anchor)",fix:"Move the controls off the media at narrow widths — a control bar above/below the media, or inset into side margins only when viewport width allows.",verify:"At 375px and 412px the buttons never sit over the media box; tap targets ≥44px; focus visible."},
+  {id:"T-1",sev:"High",title:"Unify the tag row and fix the apostrophe bug",target:"detailTemplate.generated.js (labelLinksMarkup), PhotosComponent.js (renderRecognitions)",fix:"Pick one tag presentation (recommend the interactive pill row), drop the redundant one — coordinating the edge byte-parity contract in WiSaw.cdk skeleton.js — and render label text directly (no stringifyObject) or with proper escaping.",verify:"Each label appears exactly once; a label with an apostrophe renders correctly; edge and client paints match."},
+  {id:"A-1",sev:"High",title:"Repair heading semantics; give tags a region",target:"PhotosComponent.js (renderRecognitions)",fix:"Replace h2–h6 tag headings with a labelled region (h2 “Tags” + a list of links); drop confidence-based heading levels; convey confidence accessibly (text/aria-label) or remove it.",verify:"axe heading-order passes; screen-reader outline is sane; tags announced as a group."},
+  {id:"U-1",sev:"High",title:"Give a clear way back to the gallery / to search",target:"frame homeNavHtml, Header.js",fix:"Replace the SEO-shaped text link with a real “← Back to gallery” control and/or surface search in the detail chrome.",verify:"A first-time visitor returns to browsing and reaches search in ≤1 click from any photo."},
+  {id:"U-3",sev:"Medium",title:"Add comment context",target:"PhotosComponent.js (BelowMediaContent)",fix:"Show author + relative date per comment; separate “caption” from “comments” if first-comment-as-caption is intentional.",verify:"Every comment is attributed and dated; the caption reads as a caption."},
+  {id:"S-3",sev:"Medium",title:"Make the not-found state helpful",target:"NoMatch.js",fix:"Replace the raw-path message with “We couldn't find that photo” + back-to-gallery/search actions; keep 404 semantics.",verify:"A bad link shows recovery options, not a URL dump."},
+  {id:"C-1",sev:"Low",title:"Tie frame wording to the type system; de-emoji headings",target:"detailTemplate.generated.js (SKELETON_STYLE), PhotosComponent.js (panel headings)",fix:"Scope title/description to design tokens; replace emoji headings with text (keep any icon aria-hidden).",verify:"Typography matches the app scale in both paints; headings carry no decorative emoji read by SR."},
+];
+
+const SEVS = ["High","Medium","Low","Good"];
+let sevFilter = new Set(SEVS);
+let dimFilter = null;
+
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+
+function renderGrid(){
+  const g=document.getElementById("grid"); g.innerHTML="";
+  DIMS.forEach(d=>{
+    const card=el("button","dim");
+    card.innerHTML=`<div class="name">${d.name}</div><span class="rate badge r-${d.rate}">${d.rate}</span>`;
+    card.onclick=()=>{ dimFilter = (dimFilter===d.id)?null:d.id; renderDimControls(); renderFindings(); };
+    g.appendChild(card);
+  });
+}
+function renderSevControls(){
+  const c=document.getElementById("sevControls"); c.querySelectorAll(".chip").forEach(n=>n.remove());
+  SEVS.forEach(s=>{
+    const b=el("button","chip"+(sevFilter.has(s)?" active":""),s);
+    b.onclick=()=>{ if(sevFilter.has(s)&&sevFilter.size>1){sevFilter.delete(s);}else{sevFilter.add(s);} renderSevControls(); renderFindings(); };
+    c.appendChild(b);
+  });
+}
+function renderDimControls(){
+  const c=document.getElementById("dimControls"); c.querySelectorAll(".chip").forEach(n=>n.remove());
+  DIMS.forEach(d=>{
+    const b=el("button","chip"+(dimFilter===d.id?" active":""),d.name);
+    b.onclick=()=>{ dimFilter=(dimFilter===d.id)?null:d.id; renderDimControls(); renderFindings(); };
+    c.appendChild(b);
+  });
+}
+function renderFindings(){
+  const box=document.getElementById("findings"); box.innerHTML="";
+  const rows=FINDINGS.filter(f=>sevFilter.has(f.sev)&&(!dimFilter||f.dim===dimFilter));
+  if(!rows.length){ box.appendChild(el("div","empty","No findings match the current filters.")); return; }
+  rows.forEach(f=>{
+    const n=el("div","finding");
+    n.innerHTML=`<div class="top"><span class="fid">${f.id}</span><span class="badge sev-${f.sev}">${f.sev}</span>
+      <span class="fdim">${DIMNAME[f.dim]}</span><span class="ftitle">${f.title}</span></div>
+      <div class="fdetail">${f.detail}</div>`;
+    box.appendChild(n);
+  });
+}
+function buildPrompt(s){
+  return `UX audit fix (${s.id}, ${s.sev}) — Photo detail page\n`+
+    `Target surfaces/files: ${s.target}\n`+
+    `Fix: ${s.fix}\n`+
+    `Verification check: ${s.verify}\n`+
+    `Constraint: do not regress LCP/CLS or edge-vs-client render parity.`;
+}
+function renderSlices(){
+  const box=document.getElementById("slices"); box.innerHTML="";
+  SLICES.forEach(s=>{
+    const n=el("div","slice");
+    n.innerHTML=`<div class="stop"><div><h3>${s.id} · ${s.title}</h3>
+      <div class="meta"><span class="badge sev-${s.sev}">${s.sev}</span> · ${s.target}</div></div>
+      <button class="copy">Copy build prompt</button></div>
+      <p class="fix"><b>Fix:</b> ${s.fix}</p>
+      <p class="verify"><b>Verify:</b> ${s.verify}</p>`;
+    const btn=n.querySelector(".copy");
+    btn.onclick=()=>{ navigator.clipboard.writeText(buildPrompt(s)).then(()=>{ btn.textContent="Copied ✓"; btn.classList.add("done"); setTimeout(()=>{btn.textContent="Copy build prompt";btn.classList.remove("done")},1500); }); };
+    box.appendChild(n);
+  });
+}
+const themeBtn=document.getElementById("themeBtn");
+themeBtn.onclick=()=>{ const r=document.documentElement; r.setAttribute("data-theme", r.getAttribute("data-theme")==="dark"?"light":"dark"); };
+renderGrid(); renderSevControls(); renderDimControls(); renderFindings(); renderSlices();
+</script>
+</body>
+</html>
