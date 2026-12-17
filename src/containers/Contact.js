@@ -10,7 +10,16 @@ const Footer = lazy(() => import('./Footer'))
 // Each is an explicit, labeled action; every category routes to the one support destination that
 // exists. Sections are h2 under the h1 (audit C-1: the old page skipped h2).
 const SUPPORT_URL = 'https://www.echowaves.com/support'
-const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer' }
+
+// Audit C-5: every link here opens a new tab; a screen-reader user needs that said out loud, so
+// each carries a visually-hidden cue (Bootstrap's utility - the same one the confidence chips use).
+// Routing every external anchor through this component makes the cue structural, not remembered.
+const ExternalLink = ({ href, children }) => (
+  <a href={href} target='_blank' rel='noopener noreferrer'>
+    {children}
+    <span className='visually-hidden'> (opens in a new tab)</span>
+  </a>
+)
 
 const Contact = () => {
   useEffect(() => {
@@ -31,18 +40,18 @@ const Contact = () => {
         <h2>How can we help?</h2>
         <p>Each option below opens our support form:</p>
         <ul>
-          <li><a href={SUPPORT_URL} {...EXTERNAL}>Report a photo or video</a></li>
-          <li><a href={SUPPORT_URL} {...EXTERNAL}>Request removal of your content</a></li>
-          <li><a href={SUPPORT_URL} {...EXTERNAL}>Ask about licensing</a></li>
-          <li><a href={SUPPORT_URL} {...EXTERNAL}>Send product feedback</a></li>
+          <li><ExternalLink href={SUPPORT_URL}>Report a photo or video</ExternalLink></li>
+          <li><ExternalLink href={SUPPORT_URL}>Request removal of your content</ExternalLink></li>
+          <li><ExternalLink href={SUPPORT_URL}>Ask about licensing</ExternalLink></li>
+          <li><ExternalLink href={SUPPORT_URL}>Send product feedback</ExternalLink></li>
         </ul>
 
         <h2>Social media</h2>
         <p>Follow us on social media for updates and news.</p>
         <ul>
-          <li><a href='https://www.facebook.com/echowaves2/' {...EXTERNAL}>Facebook</a></li>
-          <li><a href='https://x.com/echowaves' {...EXTERNAL}>x.com</a></li>
-          <li><a href='https://www.linkedin.com/groups/13040336/' {...EXTERNAL}>LinkedIn</a></li>
+          <li><ExternalLink href='https://www.facebook.com/echowaves2/'>Facebook</ExternalLink></li>
+          <li><ExternalLink href='https://x.com/echowaves'>x.com</ExternalLink></li>
+          <li><ExternalLink href='https://www.linkedin.com/groups/13040336/'>LinkedIn</ExternalLink></li>
         </ul>
       </main>
       <Footer />
