@@ -70,8 +70,8 @@ const buildSkeletonDom = () => {
           </div>
           <h1>What I Saw</h1>
           <p>A photo shared on WiSaw.</p>
-          <nav><a href='/'>WiSaw - free authentic stock photos and videos</a></nav>
           <div class='wsk-slot-below' data-wisaw-slot='below'></div>
+          <nav><a href='/'>WiSaw - free authentic stock photos and videos</a></nav>
         </div>
       </div>
     </div>
