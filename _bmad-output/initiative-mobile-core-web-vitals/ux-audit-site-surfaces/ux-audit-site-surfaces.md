@@ -164,7 +164,7 @@ sources:
 
 Sequenced by user impact; each slice is bounded and testable. None require touching the feed's layout-parity or the detail page's LCP/CLS contracts. Items marked † are currently **pinned as intended by a test** — the slice must update that test deliberately, not regress it.
 
-**Build status (2026-12-17):** H-1 + H-3 built — see `plan-h-1-home-feed-feedback.md`. H-2 (footer-on-Home) and T-1 (Privacy Policy) are **won't-fix** per the product decisions below. Remaining to build: S-1, S-2†, C-1, C-2, H-4†, H-5, and the craft/test-gap sweep.
+**Build status (2026-12-17):** H-1 + H-3 built — see `plan-h-1-home-feed-feedback.md`. C-1 + C-2 built — see `plan-c-1-c-2-contact-restructure.md`. H-2 (footer-on-Home) and T-1 (Privacy Policy) are **won't-fix** per the product decisions below. Remaining to build: S-1, S-2†, H-4†, H-5, and the craft/test-gap sweep.
 
 | # | Sev | Slice | Target files | Fix | Verification check |
 |---|---|---|---|---|---|
