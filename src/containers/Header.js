@@ -47,6 +47,17 @@ const Header = function ({ themeMode, onThemeModeChange }) {
 
         <nav className={`nav-menu ${menuOpen ? 'open' : ''}`}>
           <ul>
+            {/* Audit U-2: search before the informational pages — a visitor who likes a photo can
+                pivot to search without returning home first. /search renders the search form. */}
+            <li>
+              <Link
+                to='/search'
+                className={isActive('/search') ? 'active' : ''}
+                onClick={() => setMenuOpen(false)}
+              >
+                Search
+              </Link>
+            </li>
             <li>
               <Link
                 to='/about'
