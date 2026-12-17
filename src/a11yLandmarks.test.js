@@ -257,6 +257,26 @@ describe('route landmarks', () => {
     expect(document.querySelector('footer')).not.toBeNull()
   })
 
+  it('gives Contact an unbroken heading outline and the categories its description promises (audit C-1/C-2)', async () => {
+    await mountRoute('/contact')
+    const main = document.querySelector('main')
+
+    // C-1: the old page jumped h1 -> h3. No heading may skip a level on the way down.
+    const levels = [...main.querySelectorAll('h1, h2, h3, h4, h5, h6')]
+      .map((heading) => Number(heading.tagName[1]))
+    expect(levels.length).toBeGreaterThan(1)
+    for (let i = 1; i < levels.length; i++) {
+      expect(levels[i], `h${levels[i]} follows h${levels[i - 1]} without skipping a level`)
+        .toBeLessThanOrEqual(levels[i - 1] + 1)
+    }
+
+    // C-2: the page delivers what its meta description promises - each an explicit, labeled link.
+    const linkTexts = [...main.querySelectorAll('a')].map((anchor) => anchor.textContent)
+    for (const category of ['Report a photo or video', 'Request removal of your content', 'Ask about licensing', 'Send product feedback']) {
+      expect(linkTexts.some((text) => text.includes(category)), `offers "${category}"`).toBe(true)
+    }
+  })
+
   it('keeps the deep-link placeholder on its single existing main', async () => {
     // No edge skeleton in #root and the record still in flight: this is the branch that already
     // owned <main class="content-container">. Nothing here may add a second landmark to it.
