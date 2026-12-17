@@ -54,6 +54,14 @@
     box-shadow: var(--shadow-sm);
 }
 
+/* Audit A-7: keyboard focus must be visible on the shared buttons (prev/next, fetch-error retry).
+   :focus-visible keeps mouse clicks clean; --link is the on-palette focus colour in both themes.
+   The sheet's only `outline: none !important` is scoped to .form-control/.form-select - no clash. */
+.button:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+}
+
 /* ---- Detail prev/next nav ----
    Tucked into the band above the media box so the controls never sit on the photo. The media box
    top is 36px below the column padding-box top (20px .wsk-main padding-top + 16px .wsk-box

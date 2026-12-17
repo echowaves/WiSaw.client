@@ -384,6 +384,14 @@ describe('confidence-scaled text', () => {
   })
 })
 
+describe('keyboard focus on the shared detail button', () => {
+  it('keeps a visible focus outline painted with --link (audit A-7)', () => {
+    // Prev/next and the fetch-error retry are real controls reached by keyboard; the outline is
+    // the only focus indicator .button carries, so its presence is part of the a11y contract.
+    expect(declaration(photosCss, '.button:focus-visible', 'outline')).toContain('var(--link)')
+  })
+})
+
 describe('search field placeholder', () => {
   it('is painted by the app stylesheet, with no alpha of its own to dilute it', () => {
     // Bootstrap's rule is scoped to [data-bs-theme=dark], which this app never sets, so without this
