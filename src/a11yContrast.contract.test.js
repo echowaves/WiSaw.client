@@ -19,6 +19,13 @@ const appJs = read('App.js')
 const aboutJs = read('containers/About.js')
 const noMatchJs = read('containers/NoMatch.js')
 const photosJs = read('containers/PhotosComponent.js')
+// Audit X-4: the feed and static surfaces that paint inline colours join the sweep.
+const homeJs = read('containers/Home.js')
+const searchJs = read('containers/SearchComponent.js')
+const searchFormJs = read('containers/SearchForm.js')
+const feedJs = read('containers/FeedGrid.js')
+const contactJs = read('containers/Contact.js')
+const termsJs = read('containers/Terms.js')
 
 /* ------------------------------------------ WCAG 2.1 maths ----------------------------------------- */
 
@@ -335,7 +342,7 @@ describe('palette token contract', () => {
 
   it('never paints text with a decorative accent token', () => {
     const offenders = []
-    const sources = [[paletteCss, 'src/index.css'], [photosCss, 'PhotosComponent.css'], [headerCss, 'Header.css'], [footerCss, 'Footer.css'], [photosJs, 'PhotosComponent.js'], [appJs, 'App.js'], [aboutJs, 'About.js'], [noMatchJs, 'NoMatch.js']]
+    const sources = [[paletteCss, 'src/index.css'], [photosCss, 'PhotosComponent.css'], [headerCss, 'Header.css'], [footerCss, 'Footer.css'], [photosJs, 'PhotosComponent.js'], [appJs, 'App.js'], [aboutJs, 'About.js'], [noMatchJs, 'NoMatch.js'], [homeJs, 'Home.js'], [searchJs, 'SearchComponent.js'], [searchFormJs, 'SearchForm.js'], [feedJs, 'FeedGrid.js'], [contactJs, 'Contact.js'], [termsJs, 'Terms.js']]
     for (const [source, label] of sources) {
       for (const found of source.matchAll(/(?:^|[\s;{])(?:color|text-fill-color):\s*['"]?var\(--(?:accent|accent-light|accent-dark|mint|mint-light)\)/g)) {
         offenders.push(`${label}: ${found[0].trim()}`)
