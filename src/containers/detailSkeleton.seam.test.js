@@ -68,6 +68,7 @@ const buildSkeletonDom = () => {
                  data-wisaw-src='${mediaUrl}' data-wisaw-thumb='${thumbUrl}'
                  width='2250' height='3000' alt='' />
           </div>
+          <a class='wsk-back' href='/' aria-label='Back to gallery'>← Back to gallery</a>
           <h1>What I Saw</h1>
           <p>A photo shared on WiSaw.</p>
           <div class='wsk-slot-below' data-wisaw-slot='below'></div>
