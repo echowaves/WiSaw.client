@@ -1,7 +1,7 @@
 /* eslint-disable react/react-in-jsx-scope */
 import { Suspense, useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { HelmetProvider } from '@dr.pogodin/react-helmet'
 import ReactGA from 'react-ga4'
 
@@ -342,9 +342,13 @@ const AppShell = function ({ themeMode, onThemeModeChange }) {
           <Route path='/about' element={<About />} />
           <Route path='/contact' element={<Contact />} />
           <Route path='/terms' element={<Terms />} />
-          <Route element={<NoMatch />} />
-          {/* default redirect to home page */}
-          <Route path='*' element={<Navigate to='/' />} />
+          {/* The splat IS the catch-all. A pathless <Route element={<NoMatch />} /> used to sit
+              here, but react-router 7 gives a pathless route no match of its own: it never
+              rendered, and every unknown path fell through to a silent redirect home - the dead
+              end the helpful not-found page (audit S-3) exists to replace. Direct loads of
+              unknown URLs never reach the router; CloudFront answers them with public/404.html
+              at a real 404. This governs client-side navigation. */}
+          <Route path='*' element={<NoMatch />} />
         </Routes>
         {staticFrame && <StaticFrameHandoff onMount={handBackFrame} />}
       </Suspense>
