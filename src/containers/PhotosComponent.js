@@ -1063,6 +1063,9 @@ const PhotosComponent = function () {
                     }}
                   >
                     &ldquo;{text.DetectedText}&rdquo;
+                    {/* Audit A-4: confidence rides on size and weight visually alone; the same
+                        fact now has a spoken equivalent for screen readers. */}
+                    <span className='visually-hidden'> ({Math.round(text.Confidence)}% confidence)</span>
                   </div>
                 ))}
               </div>
@@ -1122,6 +1125,9 @@ const PhotosComponent = function () {
                     }}
                   >
                     {label.Name}
+                    {/* Audit A-4: as the recognised-text chips — the spoken confidence matches
+                        what the size/weight already show. */}
+                    <span className='visually-hidden'> ({Math.round(label.Confidence)}% confidence)</span>
                   </div>
                 ))}
               </div>

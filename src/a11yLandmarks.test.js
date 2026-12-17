@@ -349,6 +349,30 @@ describe('route landmarks', () => {
     }
   })
 
+  it('gives recognition chips a spoken confidence (audit A-4)', async () => {
+    api.detail = {
+      data: {
+        getPhotoAllCurr: {
+          photo: { ...FEED_PHOTO },
+          comments: [],
+          recognitions: [{
+            metaData: JSON.stringify({
+              TextDetections: [{ Id: 't1', Type: 'LINE', DetectedText: 'a stop sign', Confidence: 92 }],
+              ModerationLabels: [{ Name: 'Violence', Confidence: 41.6 }]
+            })
+          }]
+        }
+      }
+    }
+    await mountRoute(`/photos/${PHOTO_ID}`)
+
+    // Confidence is encoded visually (size/weight); the visually-hidden text is the equivalent a
+    // screen reader announces. 41.6 rounds to 42 - one spoken number, not a decimal reading.
+    const hiddenTexts = [...document.querySelectorAll('.visually-hidden')].map((el) => el.textContent)
+    expect(hiddenTexts).toContainEqual(' (92% confidence)')
+    expect(hiddenTexts).toContainEqual(' (42% confidence)')
+  })
+
   it('announces the frame tag row as a named group', async () => {
     await mountEdgePaintedRoute(`/photos/${PHOTO_ID}`, PHOTO_ID)
 
