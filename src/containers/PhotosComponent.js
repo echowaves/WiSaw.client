@@ -1032,7 +1032,10 @@ const PhotosComponent = function () {
                   margin: '0',
                   color: 'var(--link)'
                 }}
-                >📝 Recognized Text
+                >
+                  {/* The emoji stay visual but leave the accessible name (audit C-1): a screen
+                      reader announces "Recognized Text", not a pencil. */}
+                  <span aria-hidden="true">📝 </span>Recognized Text
                 </h2>
               </div>
               <div style={{
@@ -1089,7 +1092,9 @@ const PhotosComponent = function () {
                   margin: '0',
                   color: 'var(--danger-text)'
                 }}
-                >⚠️ Content Moderation
+                >
+                  {/* As above: the warning sign is decoration; the name is "Content Moderation". */}
+                  <span aria-hidden="true">⚠️ </span>Content Moderation
                 </h2>
               </div>
               <div style={{
