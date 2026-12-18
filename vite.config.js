@@ -2,8 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import svgr from 'vite-plugin-svgr'
 
-import { asyncCssPlugin } from './src/build/vite-plugin-async-css'
-import { jsxInJsPlugin } from './src/build/vite-plugin-jsx-in-js'
+import { asyncCssPlugin } from './src/build/vite-plugin-async-css.js'
+import { jsxInJsPlugin } from './src/build/vite-plugin-jsx-in-js.js'
 
 export default defineConfig({
     plugins: [

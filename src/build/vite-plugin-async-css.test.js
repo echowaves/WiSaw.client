@@ -121,7 +121,8 @@ describe('asyncCssPlugin', () => {
   it('is registered in vite.config.js', () => {
     const config = readFileSync(resolve('vite.config.js'), 'utf8')
 
-    expect(config).toMatch(/from '\.\/src\/build\/vite-plugin-async-css'/)
+    // Explicit .js extension: Node's native ESM config loader requires it.
+    expect(config).toMatch(/from '\.\/src\/build\/vite-plugin-async-css\.js'/)
     expect(config).toMatch(/asyncCssPlugin\(\)/)
   })
 })

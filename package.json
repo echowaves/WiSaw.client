@@ -2,6 +2,7 @@
   "name": "wisaw.client",
   "version": "0.1.2",
   "private": true,
+  "type": "module",
   "scripts": {
     "start": "vite",
     "build": "curl https://wisaw.com/sitemap.xml --output ./public/sitemap.xml && vite build",
