@@ -1,5 +1,5 @@
 /* eslint-disable react/react-in-jsx-scope */
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 
 import ReactGA from 'react-ga4'
@@ -461,6 +461,36 @@ const PhotosComponent = function () {
   const edgeFrameLive = Boolean(
     frame?.source === 'edge' && skeletonMatchesPath(frame, location.pathname)
   )
+
+  // The home-link tagline is the one element under the below slot that is not already gated: it is
+  // static frame content, so a late comment would push it down — the shift the 220px reservation was
+  // bought to buffer. Hold it the way the footer is held. Hidden (visibility, so it keeps its box and
+  // nothing reflows at hide) while the record is in flight; the moment the slot is final, release the
+  // slot's min-height and reveal the tagline in this one pre-paint pass, so the band collapses to the
+  // slot's real content without a single visible pixel moving. BelowMediaContent is synchronous, so
+  // when the record has answered this runs after the slot's content is already in the DOM — the
+  // collapse hugs the real content. (The bounded-wait timeout can open the gate with the record still
+  // out; a comment arriving after that would push the tagline — the trade-off the footer's wait
+  // already accepts.) A frame without a tagline, or one for another photo, is a no-op.
+  useLayoutEffect(() => {
+    const tagline = frame?.tagline
+    // Only the route's own frame is ours to hold. During an uncached prev/next the previous photo's
+    // frame is still in #root for a commit while the record resets to null; hiding its tagline would
+    // blink the outgoing page. A frame for another id is about to be replaced — leave it alone.
+    if (!tagline || frame.photoId !== String(photoId ?? '').toLowerCase()) {
+      return
+    }
+    if (!belowSlotIsFinal) {
+      tagline.style.visibility = 'hidden'
+      return
+    }
+    if (frame.belowSlot) {
+      // Inline beats the template's `.wsk-slot-below{min-height:220px}`; removing the property would
+      // let the stylesheet rule re-assert it, so pin it to zero instead.
+      frame.belowSlot.style.minHeight = '0px'
+    }
+    tagline.style.visibility = ''
+  }, [frame, belowSlotIsFinal, photoId])
 
   useEffect(() => {
     if (!adopted || !frame || internalState.currPhoto?.photo?.video !== true) {

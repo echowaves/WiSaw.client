@@ -467,6 +467,20 @@ describe('detail skeleton seam (portal adoption)', () => {
     }
   })
 
+  it('exposes the home-link tagline by position, so the layer can hold it while the slot grows', () => {
+    // The tagline sits right after the below slot in the served frame. Found by position (the next
+    // element sibling when it is a <nav>) rather than by class, matching how the other enhancement
+    // nodes are captured — a template rename must not silently drop the handle.
+    detailSkeleton.__resetDetailSkeletonForTests()
+    buildSkeletonDom()
+    window.history.pushState({}, '', `/photos/${PHOTO_ID}`)
+
+    const captured = detailSkeleton.captureDetailSkeleton()
+    const belowSlot = document.querySelector("[data-wisaw-slot='below']")
+    expect(captured.tagline).toBe(belowSlot.nextElementSibling)
+    expect(captured.tagline.tagName).toBe('NAV')
+  })
+
   it('keeps adopting a skeleton whose media box is the only wrapper', () => {
     // Degenerate shape: media wrapped exactly once, so the column would be #root itself. Anchoring UI
     // to the mount point is worse than reusing the box, and refusing adoption would throw away a
@@ -489,6 +503,9 @@ describe('detail skeleton seam (portal adoption)', () => {
     // overflow:hidden as before this change, which is still better than anchoring UI to #root.
     expect(captured.navContainer.parentElement).toBe(captured.mediaBox)
     expect(captured.navContainer.childElementCount).toBe(0)
+    // No nav follows the below slot here, so there is no tagline to hold: the capture yields null
+    // and the enhancement layer leaves the frame's wording alone.
+    expect(captured.tagline).toBeNull()
   })
 
   it('keeps the painted node when an edge publishes no URLs and never hands off on absence', async () => {

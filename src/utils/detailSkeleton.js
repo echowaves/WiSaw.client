@@ -163,7 +163,16 @@ function collectFrameNodes (host, mediaNode) {
   // the below slot rather than dropping the footer.
   const footerSlot = host.querySelector('[data-wisaw-slot="footer"]')
 
-  return { mediaBox, navContainer, headerSlot, belowSlot, footerSlot }
+  // The home-link tagline sits right after the below slot in the column (the template emits
+  // slot('below') then the nav). Found structurally — the next element sibling when it is a <nav> —
+  // so the enhancement layer can hold the tagline while the slot can still grow. A build that placed
+  // the tagline above the slot leaves the below slot as the column's last child (the footer slot,
+  // when present, sits outside the column and is never this sibling), so nextElementSibling is null
+  // here: tagline is null and the layer simply leaves the frame's wording alone.
+  const nextAfterBelow = belowSlot.nextElementSibling
+  const tagline = nextAfterBelow && nextAfterBelow.tagName === 'NAV' ? nextAfterBelow : null
+
+  return { mediaBox, navContainer, headerSlot, belowSlot, footerSlot, tagline }
 }
 
 /** The frame the browser is showing for a detail route, from either producer. */

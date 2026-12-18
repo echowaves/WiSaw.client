@@ -179,6 +179,17 @@ describe('detail page empty states (CLS guards)', () => {
 
     expect(document.querySelector('.comments-section')).toBeNull()
     expect(document.querySelector("[data-wisaw-slot='below'] .recognition-tags")).toBeNull()
+
+    // The 220px the template reserves for that content is released inline once the slot is final, so
+    // the tag row is followed directly by the tagline — no dead band — and the tagline is revealed.
+    await waitFor(() => {
+      const belowSlot = document.querySelector("[data-wisaw-slot='below']")
+      expect(belowSlot.style.minHeight).toBe('0px')
+      const tagline = belowSlot.nextElementSibling
+      expect(tagline.tagName).toBe('NAV')
+      // Explicitly revealed (the gating effect clears its inline visibility), not merely "not hidden".
+      expect(tagline.style.visibility).toBe('')
+    })
   })
 
   it('paints one media node, eagerly, with no thumbnail layer to swap', async () => {
@@ -273,6 +284,22 @@ describe('detail page empty states (CLS guards)', () => {
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)) })
 
     expect(document.querySelector('footer')).toBeNull()
+  })
+
+  it('holds the tagline, reservation and all, while the record that fills the slot is in flight', async () => {
+    // The tagline is the one element under the below slot that is not gated by the footer's wait, so
+    // it is held by its own: hidden (keeps its box, nothing reflows) until the slot is final. That is
+    // what lets the settled collapse above happen without a single visible pixel moving.
+    renderAt({ feedPhoto: FEED_PHOTO })
+    await waitForBox()
+    await waitFor(() => {
+      const belowSlot = document.querySelector("[data-wisaw-slot='below']")
+      const tagline = belowSlot?.nextElementSibling
+      expect(tagline?.tagName).toBe('NAV')
+      expect(tagline.style.visibility).toBe('hidden')
+      // The reservation is still standing while the slot can still grow.
+      expect(belowSlot.style.minHeight).not.toBe('0px')
+    })
   })
 
   it('shows the footer on a bounded wait if the record never answers', async () => {
