@@ -54,9 +54,6 @@ vi.mock('react-loader-spinner', () => ({ Bars: () => null }))
 vi.mock('./containers/Header', () => ({
   default: () => createElement('header', { id: 'test-header' }, 'site header')
 }))
-vi.mock('./containers/Footer', () => ({
-  default: () => createElement('footer', null, 'site footer')
-}))
 
 // Home can be made to suspend on a never-settling promise, which is the only way to observe the
 // shell's first-frame state while a route chunk is still in flight — the moment that used to be a
@@ -129,8 +126,9 @@ const settle = async (rounds = 40) => {
 }
 
 // Mounts the real shell the way src/index.js does: #root holds whatever the edge served, and the
-// app mounts into the sibling container. Header/Footer are stand-ins so a landmark found inside
-// main can only have come from a route component.
+// app mounts into the sibling container. Header is a stand-in so a landmark found inside main can
+// only have come from a route component; the real Footer renders here because the outline guards
+// must measure the footer's own headings (axe heading-order), not a shapeless stand-in.
 const mountRoute = async (path) => {
   document.body.innerHTML = "<div id='root'></div><div id='wisaw-app'></div>"
   window.history.pushState({}, '', path)
@@ -411,6 +409,37 @@ describe('route landmarks', () => {
     }
   })
 
+  it('keeps the document outline unbroken on a detail page with no recognition panels', async () => {
+    api.detail = {
+      data: {
+        getPhotoAllCurr: {
+          photo: { ...FEED_PHOTO },
+          comments: [],
+          recognitions: []
+        }
+      }
+    }
+    // Settled neighbours are what open the footer gate inside the harness's real-time budget.
+    api.neighbours = true
+    await mountRoute(`/photos/${PHOTO_ID}`)
+
+    // The reported Lighthouse heading-order failure: with no recognised-text or moderation panel
+    // the frame's h1 is the page's only content heading, and the footer used to open at h3
+    // straight under it. The footer here is real chrome, so this measures what axe sees.
+    expect(document.querySelector('footer'), 'the settled page carries the footer').not.toBeNull()
+    const levels = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')]
+      .filter((heading) => !heading.closest('[aria-hidden="true"]'))
+      .map((heading) => Number(heading.tagName[1]))
+    expect(levels[0], 'the outline starts at h1').toBe(1)
+    // h1 + the footer's four headings: a footer that failed to mount would pass the skip loop
+    // vacuously at length 1.
+    expect(levels.length).toBeGreaterThanOrEqual(5)
+    for (let i = 1; i < levels.length; i++) {
+      expect(levels[i], `h${levels[i]} follows h${levels[i - 1]} without skipping a level`)
+        .toBeLessThanOrEqual(levels[i - 1] + 1)
+    }
+  })
+
   it('gives recognition chips a spoken confidence (audit A-4)', async () => {
     api.detail = {
       data: {
@@ -522,7 +551,7 @@ describe('the first frame inside the mount point', () => {
 })
 
 // The other half of the first frame: src/index.js leaves the mark on #root and this shell is the only
-// thing that ever removes it. Header/Footer are stand-ins here, so a second header or main can only
+// thing that ever removes it. Header is a stand-in here, so a second header or main can only
 // come from the static frame surviving the handoff.
 describe('handing the first frame back to React', () => {
   const mountOverStaticFrame = async (path) => {

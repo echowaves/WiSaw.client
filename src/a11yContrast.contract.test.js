@@ -272,9 +272,9 @@ const textPairs = () => ([
   { name: 'footer copyright', fg: declaration(footerCss, '.footer-bottom .copyright', 'color'), bg: CARD },
   { name: 'footer promo copy', fg: declaration(footerCss, '.app-promotion p', 'color'), bg: CARD },
   { name: 'dormant .store-badge rule on a raised panel', fg: declaration(footerCss, '.store-badge', 'color'), bg: RAISED },
-  { name: 'footer section heading', fg: declaration(footerCss, '.footer-section h4', 'color'), bg: CARD },
+  { name: 'footer section heading', fg: declaration(footerCss, '.footer-section h3', 'color'), bg: CARD },
   // 1.5rem at weight 700 is large text; it still clears AA normal today.
-  { name: 'footer promo heading', fg: declaration(footerCss, '.app-promotion h3', 'color'), bg: CARD, min: AA_LARGE },
+  { name: 'footer promo heading', fg: declaration(footerCss, '.app-promotion h2', 'color'), bg: CARD, min: AA_LARGE },
   { name: 'footer wordmark', fg: declaration(footerCss, '.footer-bottom .brand-text', 'color'), bg: CARD }
 ])
 

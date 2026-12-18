@@ -15,7 +15,11 @@ const Footer = function () {
         {/* App Promotion Section */}
         <div className='app-promotion'>
           <div className='app-promo-text'>
-            <h3>Get the Mobile App</h3>
+            {/* h2, not h3: the footer is shared chrome that lands after every page's own headings -
+                a page whose content ends at h1 (a panel-less detail page, the 404, a term-less
+                search) would read h1 -> h3 and skip a level (axe heading-order). The level is purely
+                semantic; the look lives in the stylesheet, retagged with the markup. */}
+            <h2>Get the Mobile App</h2>
             <p>Share photos and comments privately with the WiSaw mobile app</p>
           </div>
 
@@ -55,10 +59,11 @@ const Footer = function () {
         {/* Divider */}
         <div className='footer-divider' />
 
-        {/* Links Section */}
+        {/* Links Section - h3 under the app-promo h2: the footer's own headings descend one
+            level at a time (axe heading-order). */}
         <div className='footer-links'>
           <div className='footer-section'>
-            <h4>Company</h4>
+            <h3>Company</h3>
             <div className='link-group'>
               <a href='https://www.echowaves.com' target='_blank' rel='noopener noreferrer'>
                 About Echowaves
@@ -73,7 +78,7 @@ const Footer = function () {
           </div>
 
           <div className='footer-section'>
-            <h4>Support</h4>
+            <h3>Support</h3>
             <div className='link-group'>
               <a href='https://www.echowaves.com/support' target='_blank' rel='noopener noreferrer'>
                 Help Center
@@ -88,7 +93,7 @@ const Footer = function () {
           </div>
 
           <div className='footer-section'>
-            <h4>Community</h4>
+            <h3>Community</h3>
             <div className='link-group'>
               <a href='/' className='footer-brand'>
                 WiSaw Gallery

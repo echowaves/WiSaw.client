@@ -22,7 +22,7 @@
   border-bottom: 1px solid var(--border);
 }
 
-.app-promotion h3 {
+.app-promotion h2 {
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -80,7 +80,7 @@
   flex-wrap: wrap;
 }
 
-.footer-section h4 {
+.footer-section h3 {
   color: var(--text-primary);
   font-size: 0.95rem;
   font-weight: 700;
@@ -164,7 +164,7 @@
     padding: 32px 16px 20px;
   }
 
-  .app-promotion h3 {
+  .app-promotion h2 {
     font-size: 1.25rem;
   }
 
